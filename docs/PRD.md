@@ -56,7 +56,8 @@ Every mode is a respawn deathmatch. The host picks the arena and a match time of
 
 - **Arenas:** one room, whole house or outdoors.
 - **Respawn:** 5 seconds out, then 3 seconds of protection.
-- **Joining:** connect to the host's Wi-Fi or hotspot, scan the host's code or type it, and choose a nickname. There is no sign-up.
+- **Joining:** everyone joins the same way, in every mode: connect to the host's Wi-Fi or hotspot, then scan the host's code or type it, and choose a nickname. There is one code for the whole match, no team codes and no sign-up.
+- **Teams:** in Duo and Squad, players are put into random teams as they join. Only the host can change them, by moving a player, swapping two, or shuffling everyone, and only before the match starts.
 - **Lost connection:** if the host's phone or its connection is gone, every guest sees a 10-second countdown while the phone tries to connect again. Then the match ends with the last scores. A guest who drops out keeps their place for the same 10 seconds.
 - **Results:** eliminations, deaths, accuracy, damage and best player.
 

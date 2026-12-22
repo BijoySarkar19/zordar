@@ -270,6 +270,53 @@ void main() {
     });
   });
 
+  test('teams are random until the host arranges them', () async {
+    final s = Sim(const MatchSettings(mode: GameMode.duo));
+    for (var i = 0; i < 6; i++) {
+      await s.join('P$i');
+    }
+    Map<String, int> teams() => {
+      for (final x in s.host.seats.values) x.id: x.team,
+    };
+    expect(s.host.problem, isNull);
+
+    // A guest cannot move anyone, whatever their phone sends.
+    expect(checkFromPlayer({'t': 'team', 'team': 2}), isNull);
+
+    // Every team is full, so moving does nothing and swapping works.
+    final before = teams();
+    final a = before.keys.first;
+    final b = before.keys.firstWhere((k) => before[k] != before[a]);
+    s.host.moveToTeam(a, before[b]!);
+    expect(teams(), before);
+    s.host.swapPlayers(a, b);
+    await s.pump();
+    final after = teams();
+    expect([after[a], after[b]], [before[b], before[a]]);
+    for (final p in s.players) {
+      expect({for (final x in p.players) x.id: x.team}, after);
+    }
+
+    // From now on nobody is moved when others come and go.
+    await s.join('Late');
+    expect(teams()..remove('p6'), after);
+    expect(teams()['p6'], 3);
+    await s.players.last.leave();
+    await s.pump();
+    expect(teams(), after);
+
+    s.host.shuffleTeams();
+    final mixed = teams();
+    expect(mixed, isNot(after));
+    expect(s.host.start(), isNull);
+    s.host
+      ..shuffleTeams()
+      ..swapPlayers(a, b)
+      ..moveToTeam(a, 5);
+    expect(teams(), mixed, reason: 'not once the match has begun');
+    await s.close();
+  });
+
   test('another version of the app is refused with a reason', () async {
     final host = HostSession(rules, const MatchSettings());
     final (a, b) = LocalLink.pair();

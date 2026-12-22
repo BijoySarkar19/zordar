@@ -50,6 +50,8 @@ Play 5 minutes to the end. Heal, throw a grenade, swap guns, and let a player be
 
 ## 5. Everyone (up to 12 phones)
 
+Duo and Squad need at least 4 phones. In the lobby, check that the teams are random, that the host can tap a player and then a team or another player, and that a guest cannot move anyone.
+
 Use a Wi-Fi router, because most hotspots do not allow that many guests. Include one phone with 2 GB of memory.
 
 **Pass:** the match finishes without a crash. This finishes phase 4.

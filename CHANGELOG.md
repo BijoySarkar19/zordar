@@ -35,6 +35,7 @@ Important changes to ZORDAR are listed here, newest first.
 
 ### Changed
 
+- Duo and Squad teams form at random as players join. Only the host can move, swap or shuffle players, and only before the match
 - Aiming finds players further away, follows them as they move, and tells head, body, arms and legs apart by their real shape
 - Fast phones use the larger detection model by themselves
 - The gun shows that ammunition never runs out. Reloading is still needed

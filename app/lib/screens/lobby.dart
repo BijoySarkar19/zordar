@@ -25,6 +25,7 @@ class LobbyView extends StatefulWidget {
 class _LobbyViewState extends State<LobbyView> {
   Timer? _look;
   bool _copied = false;
+  String? _picked;
 
   @override
   void initState() {
@@ -210,94 +211,192 @@ class _LobbyViewState extends State<LobbyView> {
     ],
   );
 
+  /// The player the host picked to move, if they are still here.
+  LobbyPlayer? _held(PlayerSession s) =>
+      _picked == null ? null : s.player(_picked!);
+
+  void _pick(PlayerSession s, LobbyPlayer p) {
+    final held = _held(s);
+    if (held == null || held.team == p.team) {
+      // Picks this player, or lets go of them.
+      setState(() => _picked = held?.id == p.id ? null : p.id);
+      return;
+    }
+    widget.match.host!.swapPlayers(held.id, p.id);
+    setState(() => _picked = null);
+  }
+
+  void _move(LobbyPlayer p, int team) {
+    widget.match.host!.moveToTeam(p.id, team);
+    setState(() => _picked = null);
+  }
+
   Widget _teams(BuildContext context, PlayerSession s) {
     final rules = Game.of(context).rules.modes[s.settings.mode]!;
+    final host = widget.match.isHost, held = host ? _held(s) : null;
     final used = s.players.fold(0, (a, p) => p.team > a ? p.team : a);
-    // Shows one empty team to move into, if there is room for another.
-    final shown = (used + 2).clamp(2, rules.maxTeams);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final across = (box.maxWidth / 162).floor().clamp(1, 3);
-        final w = (box.maxWidth - 12 * (across - 1)) / across;
-        return Wrap(
-          spacing: 12,
-          runSpacing: 12,
+    // The host sees one empty team to move someone into, if there is room.
+    final shown = (used + (host ? 2 : 1)).clamp(2, rules.maxTeams);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            for (var t = 0; t < shown; t++)
-              SizedBox(width: w, child: _team(s, t, rules)),
+            Expanded(
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  !host
+                      ? 'Teams form at random. Only the host can change them.'
+                      : held == null
+                      ? 'Teams form at random. Tap a player to move them.'
+                      : 'Moving ${held.name}. Tap a team, or a player to '
+                            'swap with.',
+                  style: ZText.body(
+                    14.5,
+                    weight: 600,
+                    color: held == null ? Z.soft : Z.amber,
+                  ),
+                ),
+              ),
+            ),
+            if (host) ...[
+              const SizedBox(width: 12),
+              IntrinsicWidth(
+                child: GoButton(
+                  'Shuffle',
+                  icon: Ico.shuffle,
+                  quiet: true,
+                  onTap: s.players.length < 2
+                      ? null
+                      : () {
+                          widget.match.host!.shuffleTeams();
+                          setState(() => _picked = null);
+                        },
+                ),
+              ),
+            ],
           ],
-        );
-      },
+        ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, box) {
+            final across = (box.maxWidth / 162).floor().clamp(1, 3);
+            final w = (box.maxWidth - 12 * (across - 1)) / across;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (var t = 0; t < shown; t++)
+                  SizedBox(width: w, child: _team(s, t, rules, held)),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 
-  Widget _team(PlayerSession s, int team, ModeRules rules) {
+  Widget _team(PlayerSession s, int team, ModeRules rules, LobbyPlayer? held) {
     final all = s.players.where((p) => p.team == team).toList();
     final mine = s.myTeam == team;
-    return Press(
-      label:
-          'Team ${team + 1}, ${all.length} of ${rules.teamSize}. '
-          '${mine ? 'Your team' : 'Tap to join'}',
-      onTap: mine || all.length >= rules.teamSize
-          ? null
-          : () => s.pickTeam(team),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        constraints: const BoxConstraints(minHeight: 104),
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          color: Colors.white.withValues(alpha: mine ? .12 : .05),
-          border: Border.all(
-            color: mine ? Z.team : const Color(0x33FFFFFF),
-            width: 2,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text('Team ${team + 1}', style: ZText.display(14)),
-                ),
-                Text(
-                  mine ? 'Yours' : '${all.length}/${rules.teamSize}',
-                  style: ZText.body(
-                    13.5,
-                    weight: 600,
-                    color: mine ? Z.team : Z.soft,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            if (all.isEmpty)
-              Text('Tap to join', style: ZText.body(14, color: Z.soft))
-            else
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final p in all)
-                    Reveal(
-                      key: ValueKey(p.id),
-                      pop: true,
-                      child: PlayerChip(p, small: true),
-                    ),
-                ],
-              ),
-          ],
+    final open =
+        held != null && held.team != team && all.length < rules.teamSize;
+    final card = AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      constraints: const BoxConstraints(minHeight: 104),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        color: Colors.white.withValues(alpha: mine ? .12 : .05),
+        border: Border.all(
+          color: open
+              ? Z.amber
+              : mine
+              ? Z.team
+              : const Color(0x33FFFFFF),
+          width: 2,
         ),
       ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text('Team ${team + 1}', style: ZText.display(14)),
+              ),
+              Text(
+                mine ? 'Yours' : '${all.length}/${rules.teamSize}',
+                style: ZText.body(
+                  13.5,
+                  weight: 600,
+                  color: mine ? Z.team : Z.soft,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (all.isEmpty)
+            Text(
+              open ? 'Tap to move here' : 'Empty',
+              style: ZText.body(14, color: open ? Z.amber : Z.soft),
+            )
+          else
+            Wrap(
+              spacing: 6,
+              runSpacing: widget.match.isHost ? 0 : 6,
+              children: [
+                for (final p in all)
+                  Reveal(
+                    key: ValueKey(p.id),
+                    pop: true,
+                    child: widget.match.isHost
+                        ? _movable(s, p, held)
+                        : PlayerChip(p, small: true),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+    if (!widget.match.isHost) return card;
+    return Press(
+      scale: .98,
+      onTap: open ? () => _move(held, team) : null,
+      child: card,
     );
   }
+
+  Widget _movable(PlayerSession s, LobbyPlayer p, LobbyPlayer? held) => Press(
+    label:
+        '${p.name}, ${p.scanned ? 'outfit scanned' : 'not scanned'}. '
+        '${held == null
+            ? 'Tap to move'
+            : held.id == p.id
+            ? 'Tap to leave them here'
+            : held.team == p.team
+            ? 'Tap to move them instead'
+            : 'Tap to swap with ${held.name}'}',
+    selected: held?.id == p.id,
+    onTap: () => _pick(s, p),
+    // The space around it makes it easier to hit.
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: PlayerChip(p, small: true, picked: held?.id == p.id),
+    ),
+  );
 }
 
 class PlayerChip extends StatelessWidget {
-  const PlayerChip(this.p, {super.key, this.small = false});
+  const PlayerChip(
+    this.p, {
+    super.key,
+    this.small = false,
+    this.picked = false,
+  });
   final LobbyPlayer p;
-  final bool small;
+  final bool small, picked;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -308,8 +407,16 @@ class PlayerChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.only(right: 11),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: .11),
+          color: Colors.white.withValues(alpha: picked ? .24 : .11),
           borderRadius: BorderRadius.circular(22),
+        ),
+        // Drawn over the chip, so that picking it does not change its size.
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: picked ? Z.amber : Colors.transparent,
+            width: 2,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

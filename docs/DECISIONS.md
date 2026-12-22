@@ -38,6 +38,8 @@ What was chosen while building the app, where the [product requirements](PRD.md)
 
 **A code to type.** The host's lobby shows 12 letters and digits under the picture code, for a phone that cannot scan. They hold the end of the host's address, one of 16 ports, a secret and a check for typing mistakes. The start of the address comes from the guest's own address, because both are on the same network. On a very large network, such as some offices, it may not find the host, but scanning still works. The match key is worked out from the secret, slowly on purpose, so that someone listening to the network cannot quickly try every secret.
 
+**The host arranges the teams.** Teams are mixed again each time somebody joins or leaves the lobby. This stops once the host moves, swaps or shuffles players, or a match starts, so the host's work is never undone. After that a new player goes to the team with the most room, or to a new team when one is needed, and **Play again** keeps the teams. No message from another phone can change a team.
+
 **Back asks first.** On Home it asks before closing the game. In a lobby or a match it asks before leaving. During a match the question is see-through, and the match does not wait. **Step out** has its own button.
 
 **One key for test apps.** GitHub keeps one signing key for test builds, so a new one installs over the last. It is only for testing: anyone who can open a pull request could read it. Each pull request and `main` have their own copy until the key exists on `main`. If GitHub drops it, for example after a week without builds, the next build makes a new one, and the old app must be removed once.

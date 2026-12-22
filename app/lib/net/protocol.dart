@@ -3,7 +3,7 @@ import '../match/target_resolver.dart';
 import '../rules/game_rules.dart';
 
 /// Players must run the same version. Raise this when messages or rules change.
-const protocolVersion = 2;
+const protocolVersion = 3;
 
 typedef _Check = bool Function(Object? v);
 
@@ -43,7 +43,6 @@ final Map<String, Map<String, _Check>> _fromPlayer = {
     'token': _orNull(_text(40)),
   },
   'profile': {'colour': _int(0, 4), 'guns': _list(_oneOf(Gun.values), 2, 2)},
-  'team': {'team': _int(0, 11)},
   'outfit': {'outfit': _outfit},
   'ping': {'c': _time},
   'shot': {'part': _orNull(_oneOf(BodyPart.values)), 'at': _time, ..._seen},
