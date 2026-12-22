@@ -46,7 +46,7 @@ Everything is in `website/landing`. Use plain, fast pages that work without Java
 - One clear title and description for each page
 - `sitemap.xml`, `robots.txt` and canonical addresses
 - `VideoGame`, `SoftwareSourceCode` and `FAQPage` structured data that match what the page shows
-- Link preview tags using `assets/brand/preview-1280x640.png`
+- Link preview tags using `preview.jpg`, a copy of `assets/brand/preview-1280x640.png`. Keep it under 300 KB, because WhatsApp can leave out heavier pictures
 - Descriptive text for every image, real headings and fast loading
 - Add the site to Google Search Console after launch and submit the sitemap
 - Keep the `google-site-verification` tag on the landing page, and `google220d1e3d7cee1635.html`. The file proves to Google who owns the site, and must open without a redirect. For that reason `vercel.json` lists each page, so add a new page there too

@@ -189,7 +189,7 @@ def page(name, logos):
         f"<title>{title} | ZORDAR</title>",
         f'<meta name="description" content="{description}">',
         f'<link rel="canonical" href="{SITE}/{name}">',
-        f'<meta property="og:type" content="website"><meta property="og:url" content="{SITE}/{name}"><meta property="og:title" content="ZORDAR: {title}"><meta property="og:description" content="{description}"><meta property="og:image" content="{SITE}/assets/preview.png"><meta property="og:site_name" content="ZORDAR"><meta name="twitter:card" content="summary_large_image">',
+        f'<meta property="og:type" content="website"><meta property="og:url" content="{SITE}/{name}"><meta property="og:title" content="ZORDAR: {title}"><meta property="og:description" content="{description}"><meta property="og:image" content="{SITE}/assets/preview.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:image:alt" content="ZORDAR: a player in a helmet aims a phone, with the words Your house is the arena"><meta property="og:site_name" content="ZORDAR"><meta name="twitter:card" content="summary_large_image">',
         '<meta name="theme-color" content="#1B33DD"><link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icon.png">',
         f"<style>{STYLE}</style>",
         '<link rel="stylesheet" href="assets/frame.css">',
