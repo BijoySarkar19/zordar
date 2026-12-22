@@ -69,6 +69,14 @@ android {
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("poseModels"))
 }
 
+// The released app is for ARM phones and tablets. Leaving out the libraries for
+// emulators saves about 10 MB. Debug builds keep them.
+androidComponents {
+    onVariants(selector().withBuildType("release")) {
+        it.packaging.jniLibs.excludes.addAll("lib/x86/**", "lib/x86_64/**")
+    }
+}
+
 flutter {
     source = "../.."
 }

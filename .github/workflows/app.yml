@@ -56,7 +56,7 @@ jobs:
       - name: Check the size limit
         run: python3 ../scripts/check_apk.py build/app/outputs/flutter-apk/app-release.apk
       - run: mv build/app/outputs/flutter-apk/app-release.apk ZORDAR.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ZORDAR-test-apk
           path: app/ZORDAR.apk
@@ -113,7 +113,7 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           script: bash scripts/emulator_test.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: emulator-pictures
