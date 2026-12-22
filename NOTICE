@@ -8,5 +8,20 @@ The ZORDAR name and logo are not covered by either licence.
 The lettering in the artwork is drawn from the Unbounded and Archivo
 typefaces, which are licensed under the SIL Open Font License 1.1.
 
+The app includes or is built with these parts:
+
+  Flutter and Dart                 BSD 3-Clause
+  cryptography (Dart)              Apache 2.0
+  qr (Dart)                        BSD 3-Clause
+  flutter_svg (Dart)               MIT
+  AndroidX and CameraX             Apache 2.0
+  MediaPipe Tasks and the pose
+    landmarker models, by Google   Apache 2.0
+  ZXing core                       Apache 2.0
+  Unbounded and Archivo fonts      SIL Open Font License 1.1
+
+MediaPipe's usage reporting library is not included. It is replaced by
+empty classes written for ZORDAR.
+
 ZORDAR is an independent project. It is not affiliated with or endorsed
 by any other game or company.

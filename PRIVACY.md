@@ -15,13 +15,15 @@ This policy covers the official ZORDAR app and website. The app is still in deve
 | What | Why | Where it goes | How long it is kept |
 | --- | --- | --- | --- |
 | Back camera | To aim and detect hits | Stays on your phone | Not saved, unless you record |
-| Front camera | To show your reaction when you are hit, only if you turn this on | Sent to the attacker's phone over the local network | Deleted after it plays |
+| Front camera | To show your reaction when you are hit, only if you turn this on | Sent over the local network to the attacker's phone, through the host's phone | Deleted after it plays. The host's phone does not save it |
 | Outfit scan | To tell players apart during a match | Shared with phones in the same match | Deleted when the match ends |
 | Motion sensors | To know which way the phone points | Shared with phones in the same match | Not saved |
 | Location (GPS) | To show players on the match map | Shared over the local network with the host and teammates. Opponents receive it only if the host turns that on, and everyone is told before the match | Deleted when the match ends |
 | Nickname | To show who is playing | Shared with phones in the same match | Kept on your phone until you change it |
 | Local network | To connect players | Phones in the same match | Not saved |
 | Microphone | To add your voice to recordings, only if you turn this on | Stays on your phone | Saved in the recording |
+
+The library that finds people in the picture normally sends usage reports to its maker, Google. We removed that part.
 
 The outfit scan looks at clothing colours. It is not used to recognise faces or to identify anyone outside the match.
 
@@ -41,7 +43,7 @@ The website uses Vercel Web Analytics to count visits. It does not use third-par
 
 If we ever add optional cookies, we will ask for your consent first.
 
-Downloads come from GitHub, which has its own [privacy statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement).
+The download page asks GitHub for the newest version, so GitHub can see that your browser asked. Downloads come from GitHub, which has its own [privacy statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement).
 
 ## Your choices
 

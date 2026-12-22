@@ -1,24 +1,18 @@
 # Good first issues
 
-These tasks are useful now and do not need the finished app. To take one, open an issue with its name so nobody does the same work twice.
+These tasks are a good way to start. To take one, open an issue with its name so nobody does the same work twice.
 
 ## Art
 
-- [ ] Draw the shotgun icon in the same style as the rifle
-- [ ] Draw the sniper icon in the same style as the rifle
 - [ ] Draw 12 simple player avatars, using original characters
 - [ ] Check the map colours with a colour-blindness simulator and suggest fixes
 
 ## Sound
 
-Each sound should be original, short and small. Send OGG files under 100 KB.
+Every sound is made by `scripts/make_sounds.py`, so no recording equipment is needed.
 
-- [ ] Rifle, SMG, shotgun and sniper shots. They should sound like a game, not a real gun
-- [ ] Reload, empty, swap and pickup
-- [ ] Grenade pin, ticking and blast
-- [ ] Head, body and limb hits
-- [ ] Heal, low health, elimination and respawn
-- [ ] Countdown, match start, one minute left, win, loss and draw
+- [ ] Listen to the sounds in `app/assets/sounds` and report any that are harsh or unclear
+- [ ] Make one gun sound better by changing its numbers in the script
 
 ## Writing and translation
 
@@ -34,8 +28,6 @@ Each sound should be original, short and small. Send OGG files under 100 KB.
 
 ## Code
 
-These start once the app code is added.
-
-- [ ] Write tests for the damage table
-- [ ] Write tests for healing and its limit of 100
+- [ ] Scale the live map to the size of the arena
+- [ ] Make the size of the text follow the phone's setting on one more screen
 - [ ] Write tests for the grenade distances

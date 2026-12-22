@@ -2,7 +2,7 @@
 
 This is a short overview. The [technical specification](TECH_SPEC.md) has the details.
 
-This is the plan. No app code exists yet, and parts may change after the hit test.
+The app is written but not yet proven on real phones, so parts may change after the hit test. [Decisions](DECISIONS.md) explains where it differs from the first plan.
 
 ## Overview
 
@@ -21,17 +21,22 @@ This is the plan. No app code exists yet, and parts may change after the hit tes
 
 If the clues about who was hit disagree, the shot does not count.
 
-## Planned folders
+## Folders
 
-| Folder | What it will hold |
+| Folder | What it holds |
 | --- | --- |
 | `app/` | The Flutter app |
 | `app/lib/rules/` | Damage, healing, grenades, modes and scoring, with no camera or network code |
-| `app/lib/net/` | Hosting, joining and messages |
-| `app/lib/screens/` | Menus, match screen and settings |
+| `app/lib/match/` | The host's match engine, and each player's view of the match |
+| `app/lib/net/` | Hosting, joining and encrypted messages |
+| `app/lib/vision/` | The bridge to the camera, and aiming |
+| `app/lib/position/` | Steps, compass and GPS for the map |
+| `app/lib/screens/`, `app/lib/ui/` | Menus, match screen, settings and shared drawing |
+| `app/integration_test/` | Tests that run on an emulator or a phone |
 | `app/android/`, `app/ios/` | Camera, detection, recording and sensors |
 | `website/` | Landing page and download page |
-| `assets/` | Art and sound |
+| `assets/` | Brand files and pictures for the README |
+| `scripts/` | Repository checks, and the program that makes every sound |
 | `docs/` | Project documents |
 
 ## Principles
