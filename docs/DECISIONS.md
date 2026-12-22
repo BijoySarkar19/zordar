@@ -26,6 +26,8 @@ What was chosen while building the app, where the [product requirements](PRD.md)
 
 **iPhone.** It uses Apple's own body detection, so no model is included. Recording and firing with the volume button are not available there.
 
+**ARM phones only.** The released APK leaves out code for Intel processors, which saves about 10 MB. Emulators need a debug build.
+
 ## Known limits
 
 - The map has one fixed scale, so the far side of a large outdoor arena can lie past its edge.
