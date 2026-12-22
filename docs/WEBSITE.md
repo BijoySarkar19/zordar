@@ -1,6 +1,6 @@
 # Website specification
 
-One free Vercel site, because there is no paid domain. `zordar.vercel.app` belongs to somebody else, so the planned address is `zordar-game.vercel.app`. Check that it is still free first.
+One free Vercel site, because there is no paid domain. `zordar.vercel.app` belongs to somebody else, so the address is <https://zordar-game.vercel.app>. Vercel publishes `main` by itself.
 
 | Page | Address | Job |
 | --- | --- | --- |
@@ -19,9 +19,13 @@ Everything is in `website/landing`. Use plain, fast pages that work without Java
 5. Safety and privacy, in plain words
 6. Contribute, with a link to good first issues
 7. Questions, the same as in the README
-8. Footer: terms, privacy, safety, licence and GitHub
+8. Footer: links to the game, the project and the rules
 
-Until the first release, the button says "Follow on GitHub", not "Download".
+## Header and footer
+
+- The same on every page, with a menu button on phones and tablets.
+- They keep clear of the notch and round corners on iPhones and iPads.
+- Every button is at least 44 pixels high.
 
 ## Motion and sound on the landing page
 
@@ -41,12 +45,12 @@ Until the first release, the button says "Follow on GitHub", not "Download".
 
 - One clear title and description for each page
 - `sitemap.xml`, `robots.txt` and canonical addresses
-- `VideoGame` and `FAQPage` structured data that match what the page shows
+- `VideoGame`, `SoftwareSourceCode` and `FAQPage` structured data that match what the page shows
 - Link preview tags using `assets/brand/preview-1280x640.png`
 - Descriptive text for every image, real headings and fast loading
 - Add the site to Google Search Console after launch and submit the sitemap
 
-Do not use another game's name to attract visitors.
+Do not use another game's name to attract visitors, and do not hide search words on a page. Search engines can remove a site for that.
 
 ## Analytics and consent
 

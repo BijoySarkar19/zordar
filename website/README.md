@@ -24,7 +24,9 @@ If the address is different, change `https://zordar-game.vercel.app` in `index.h
 
 The page asks GitHub for the newest release each time it opens, so a new version needs no change here. Before the first release the button says "Follow on GitHub". The release must contain a file called exactly `ZORDAR.apk`.
 
-After the first release, change the landing page's "Follow on GitHub" button to "Download", with a link to `download.html`.
+## The header and footer
+
+Every page has the same ones. Their HTML is in `scripts/make_legal_pages.py`, and their style is in `landing/assets/frame.css`. After a change, run the script below. It writes them into every page.
 
 ## Privacy, Terms, Safety and Licence
 

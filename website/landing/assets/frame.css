@@ -1,0 +1,58 @@
+/* The header and footer of every page. scripts/make_legal_pages.py writes their HTML. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(84px + env(safe-area-inset-top))}
+a,button{-webkit-tap-highlight-color:transparent}
+/* Keeps clear of the notch and the round corners of phones held sideways. */
+.w{padding-left:max(var(--pad),env(safe-area-inset-left));padding-right:max(var(--pad),env(safe-area-inset-right))}
+.lg{display:block;flex:none}.lg svg{display:block;width:auto;height:26px}
+
+.bar{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top);background:#1B33DD;color:#fff}
+.bar .w{display:flex;align-items:center;gap:12px;min-height:68px}
+.bar a{text-decoration:none;font-weight:600}
+.bar .lg{padding:12px 0}
+.bar nav{display:flex;align-items:center;gap:clamp(18px,2.2vw,34px);margin-inline:auto}
+.bar nav a{padding:12px 0;white-space:nowrap}
+.bar nav a:hover,.bar nav [aria-current]{text-decoration:underline;text-decoration-color:#FFC53D;text-decoration-thickness:3px;text-underline-offset:7px}
+.bar nav .small{display:none}
+.bar .bk,.bar .snd,.bar .mb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;padding:0 16px;border:0;border-radius:22px;background:#ffffff24;color:#fff;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:background .2s}
+.bar .bk{padding-left:10px;margin-left:clamp(2px,1vw,14px)}.bk svg{display:block;width:20px;height:20px}
+.get{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:22px;background:linear-gradient(100deg,#FFC53D,#FF6A2B 55%,#FF3B4A);color:#2A0710;font-weight:700;text-decoration:none;white-space:nowrap;transition:transform .2s cubic-bezier(.22,1.2,.36,1)}
+.bar .get{font-weight:700}.get:active,.bar button:active{transform:scale(.96)}
+@media(hover:hover){.bar .bk:hover,.bar .snd:hover,.bar .mb:hover{background:#ffffff3d}.get:hover{transform:translateY(-2px)}}
+.snd i{display:flex;gap:3px;align-items:center;height:18px}.snd i b{width:3px;height:100%;border-radius:2px;background:#FFC53D;transform:scaleY(.25);transition:transform .2s}
+.snd[aria-pressed=true] i b{animation:eq .9s ease-in-out infinite alternate}.snd i b:nth-child(2){animation-delay:-.4s!important}.snd i b:nth-child(3){animation-delay:-.65s!important}
+@keyframes eq{0%{transform:scaleY(.35)}50%{transform:scaleY(1)}100%{transform:scaleY(.5)}}
+.bar .mb{display:none;width:44px;padding:0;order:9}.mb svg{display:block;width:24px;height:24px}
+.mb path{transform-box:view-box;transform-origin:12px 12px;transition:transform .25s,opacity .15s}
+.mb[aria-expanded=true] path:nth-child(1){transform:translateY(6px) rotate(45deg)}.mb[aria-expanded=true] path:nth-child(2){opacity:0}.mb[aria-expanded=true] path:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+
+@media(max-width:1020px){
+.bar .w{min-height:62px;gap:10px}.bar .lg{margin-right:auto}.bar .lg svg{height:24px}
+.bar .mb:not([hidden]){display:flex}
+.bar nav{display:none;position:absolute;left:0;right:0;top:100%;margin:0;gap:0;background:#0A0F3D;border-radius:0 0 26px 26px;box-shadow:0 26px 50px #0A0F3D80;padding:8px max(var(--pad),env(safe-area-inset-right)) 20px max(var(--pad),env(safe-area-inset-left));max-height:calc(100vh - 62px);max-height:calc(100dvh - 62px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain}
+.bar nav.open{display:grid;grid-template-columns:minmax(0,1fr);animation:drop .24s cubic-bezier(.2,.8,.3,1)}
+.bar nav a:not(.small){display:flex}.bar nav a{align-items:center;min-height:56px;padding:0;border-bottom:2px solid #ffffff1f;font:600 19px Unbounded,system-ui,sans-serif}
+.bar nav a:last-child{border-bottom:0}
+}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}}
+/* On a tablet, or a phone held sideways, the links fit in two columns. */
+@media(min-width:600px) and (max-width:1020px){.bar nav.open{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}}
+@media(max-width:640px){.bar .snd span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar .snd{width:44px;padding:0}}
+@media(max-width:560px){.bar .bk~.get{display:none}.bar .bk~nav .small{display:flex}}
+@media(max-width:430px){.bar nav .small{display:flex}.bar .w{gap:8px}.bar .lg svg{height:21px}.bar .get{display:none}.bar .bk{padding:0 13px 0 7px;gap:4px;margin-left:0}}
+@media(max-width:350px){.bk span{display:none}}
+@media(max-height:480px) and (orientation:landscape){.bar .w{min-height:54px}.bar nav a{min-height:48px;font-size:16px}}
+
+footer{background:#0A0F3D;color:#fff;font-size:17px;line-height:1.5;padding-block:clamp(44px,6vw,80px) calc(clamp(28px,4vw,44px) + env(safe-area-inset-bottom))}
+footer a{color:inherit;text-decoration:none}footer p{margin:0}
+.ft{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:36px clamp(24px,4vw,64px)}
+.fb .lg{display:inline-block}.fb .lg svg{height:clamp(32px,3.4vw,44px)}.fb p{margin:16px 0 22px;max-width:28ch;color:#C9D3FF}.fb .get{min-height:50px;padding:0 24px;border-radius:25px}
+footer h2{margin:0 0 6px;font:700 16px/1.3 Unbounded,system-ui,sans-serif;color:#fff}
+footer ul{list-style:none;margin:0;padding:0}footer li{margin:0;padding:0}
+footer li a{display:inline-flex;align-items:center;min-height:44px;color:#C9D3FF}
+footer li a:hover{color:#fff;text-decoration:underline;text-decoration-color:#FFC53D;text-decoration-thickness:3px;text-underline-offset:6px}
+/* The space on the right is for the round button back to the top. */
+.credit{display:grid;gap:4px;margin-top:clamp(30px,4vw,52px);padding:22px 84px 0 0;border-top:2px solid #ffffff1f;color:#A9B6F5;font-size:15px}
+@media(max-width:900px){.ft{grid-template-columns:repeat(3,minmax(0,1fr))}.fb{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:24px}.fb p{margin:10px 0 0;max-width:none;grid-row:2}.fb .get{grid-column:2;grid-row:1/3}}
+@media(max-width:560px){.ft{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 20px}.fb{display:block}.fb p{margin:14px 0 20px}.fb .get{width:100%}.ft nav:last-child{grid-column:1/-1}.ft nav:last-child ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}}
+@media(prefers-reduced-motion:reduce){.bar *,.get,footer *{animation:none!important;transition:none!important}}
+@media print{.bar,footer{display:none}}

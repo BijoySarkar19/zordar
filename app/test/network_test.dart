@@ -206,7 +206,9 @@ void main() {
       await until(() => a.phase == PlayerPhase.playing && a.canFire);
       final hit = b.events.firstWhere((m) => m['t'] == 'hit');
       expect(a.fire(part: BodyPart.head, outfit: outfit(4, 5)), isTrue);
-      expect((await hit)['damage'], 100);
+      expect((await hit)['damage'], 70);
+      await until(() => a.canFire);
+      a.fire(part: BodyPart.head, outfit: outfit(4, 5));
       await until(() => b.state == LifeState.eliminated);
       await until(() => a.teamScores[a.myTeam] == 1);
     });

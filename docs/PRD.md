@@ -67,12 +67,12 @@ Each player has 100 health. The same values apply to everyone, and both players 
 
 | Gun | Head | Body | Arm or leg |
 | --- | --- | --- | --- |
-| Rifle | 50 | 25 | 15 |
-| SMG | 30 | 15 | 10 |
-| Shotgun, close range | 60 | 45 | 20 |
-| Sniper | 100 | 70 | 40 |
+| Rifle | 40 | 20 | 10 |
+| SMG | 30 | 15 | 5 |
+| Shotgun, close range | 50 | 30 | 20 |
+| Sniper | 70 | 50 | 30 |
 
-These are starting values, to be tuned in playtests.
+No single shot eliminates a player with full health. These are starting values, to be tuned in playtests.
 
 ## Guns
 

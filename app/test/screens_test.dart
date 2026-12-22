@@ -293,13 +293,13 @@ void main() {
     await live(t, 150);
     expect(phone.sounds, contains('rifle'));
     expect(c.session.ammo.first, 23);
-    expect(rohan.health, 75, reason: 'the host gave body damage');
-    expect(game.log.shots.single.damage, 25);
+    expect(rohan.health, 80, reason: 'the host gave body damage');
+    expect(game.log.shots.single.damage, 20);
     await shoot(t, 'match-hit');
 
     rohan.fire(part: BodyPart.body);
     await live(t, 200);
-    expect(c.session.health, 30);
+    expect(c.session.health, 50);
     await shoot(t, 'match-hurt');
 
     await t.tap(find.bySemanticsLabel(RegExp('^Grenade')));

@@ -81,3 +81,24 @@ document.head.append(style);
 document.body.append(bar, b);
 draw();
 }
+
+// The menu on phones and tablets.
+{
+const button = document.querySelector('.mb'), menu = document.querySelector('#menu');
+const set = open => {
+  menu.classList.toggle('open', open);
+  button.setAttribute('aria-expanded', open);
+  button.setAttribute('aria-label', open ? 'Close the menu' : 'Menu');
+};
+button.hidden = false;
+button.onclick = () => set(!menu.classList.contains('open'));
+menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+addEventListener('pointerdown', e => { if (!e.target.closest('.bar')) set(false); });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !menu.classList.contains('open')) return;
+  set(false);
+  button.focus();
+});
+// Turning a tablet can bring back the full header.
+matchMedia('(max-width:1020px)').addEventListener('change', () => set(false));
+}

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Make the website's Privacy, Terms, Safety and Licence pages from the documents.
 
-Run it after changing PRIVACY.md, TERMS.md, SAFETY.md or a licence. With --check it changes
-nothing, and fails if a page does not match its document.
+It also writes the same header and footer into the landing and download pages. Run it after
+changing PRIVACY.md, TERMS.md, SAFETY.md, a licence, or the header or footer below. With
+--check it changes nothing, and fails if a page is out of date.
 """
 
 import html
@@ -102,41 +103,81 @@ def licence():
     return "Licence", intro, sections, body
 
 
-BACK = '<a class="bk" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>Back to home</a>'
+BACK = '<a class="bk" href="./" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg><span>Back to home</span></a>'
+# Shown by top.js, because it does nothing without it. The footer has every link too.
+MENU = '<button class="mb" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 6H20"/><path d="M4 12H20"/><path d="M4 18H20"/></svg></button>'
+SOUND = '<button class="snd" id="snd" aria-pressed="true"><i><b></b><b></b><b></b></i><span>Sound on</span></button>'
+GET = '<a class="get" href="download.html">Download</a>'
+FOOTER = {
+    "Game": [("./#play", "See it in play"), ("./#guns", "Guns"), ("./#faq", "Questions"), ("download.html", "Download")],
+    "Project": [(REPO, "Source code"), (f"{REPO}/blob/main/CONTRIBUTING.md", "Help to build it"), (f"{REPO}/issues", "Report a problem")],
+    "Rules": [(f"{name}.html", PAGES[name][1]) for name in PAGES],
+}
+
+
+def header(name, logo):
+    """The header of one page. Its links are for that page; the rest is the same everywhere."""
+    if name == "index":
+        links = [("#play", "See it"), ("#guns", "Guns"), ("#build", "Build it"), ("#faq", "Questions")]
+    elif name == "download":
+        links = [("#steps", "Install steps"), ("#devices", "Devices"), ("./#faq", "Questions"), (REPO, "GitHub")]
+    else:
+        links = [(f"{other}.html", PAGES[other][1]) for other in PAGES]
+    menu = "".join(
+        f'<a href="{to}"{" aria-current=" + chr(34) + "page" + chr(34) if to == name + ".html" else ""}>{text}</a>' for to, text in links
+    )
+    if name != "download":
+        menu += '<a class="small" href="download.html">Download</a>'
+    home = "#top" if name == "index" else "./"
+    return (
+        f'<header class="bar"><div class="w"><a class="lg" href="{home}" aria-label="ZORDAR home">{logo}</a>'
+        + ("" if name == "index" else BACK)
+        + MENU
+        + f'<nav id="menu" aria-label="Main">{menu}</nav>'
+        + (SOUND if name == "index" else "")
+        + ("" if name == "download" else GET)
+        + "</div></header>"
+    )
+
+
+def footer(logo):
+    columns = "".join(
+        f'<nav aria-label="{title}"><h2>{title}</h2><ul>' + "".join(f'<li><a href="{to}">{text}</a></li>' for to, text in links) + "</ul></nav>"
+        for title, links in FOOTER.items()
+    )
+    return (
+        f'<footer><div class="w"><div class="ft"><div class="fb"><a class="lg" href="./" aria-label="ZORDAR home">{logo}</a>'
+        '<p>Free laser tag for up to 12 friends. Your house is the arena.</p><a class="get" href="download.html">Download for Android</a></div>'
+        f'{columns}</div><div class="credit"><p>Created by Bijoy Sarkar. Code under Apache 2.0, art under CC BY 4.0.</p>'
+        "<p>For players aged 13 and over, with a parent\u2019s permission if under 18. Pictures show planned designs, not the finished game.</p></div></div></footer>"
+    )
+
 
 STYLE = """
 @font-face{font-family:Unbounded;src:url(assets/unbounded.woff2) format("woff2");font-weight:200 900;font-display:swap}
 @font-face{font-family:Archivo;src:url(assets/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--night:#0A0F3D;--blue:#2A47FF;--amber:#FFC53D;--pad:clamp(18px,4.5vw,64px)}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:88px}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
 body{margin:0;background:#fff;color:var(--night);font:18px/1.6 Archivo,system-ui,sans-serif}
 h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;font-weight:700;line-height:1.12;margin:0;text-wrap:balance}
 .w{max-width:1320px;margin-inline:auto;padding-inline:var(--pad)}a{color:inherit;text-underline-offset:4px}:focus-visible{outline:3px solid var(--amber);outline-offset:4px;border-radius:6px}main :focus-visible{outline-color:var(--blue)}
 .skip{position:absolute;left:16px;top:-80px;background:#fff;color:var(--night);padding:12px 18px;border-radius:12px;z-index:50}.skip:focus{top:12px}
-.bar{position:sticky;top:0;z-index:20;background:#1B33DD;color:#fff}.bar .w{display:flex;flex-wrap:wrap;align-items:center;column-gap:clamp(16px,2.4vw,32px);min-height:64px}.bar .lg{margin-inline-end:auto}.lg svg{display:block;height:26px;width:auto}.bar a{text-decoration:none;font-weight:600;padding:12px 0}.bar a:not(.lg):hover,.bar [aria-current]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px;text-decoration-color:var(--amber)}
-.bar a.bk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 12px;border-radius:22px;background:#ffffff24;margin-inline-end:auto;white-space:nowrap}.bar a.bk:hover{background:#ffffff3d;text-decoration:none}.bk svg{width:20px;height:20px}.bar .lg{margin-inline-end:0}
 .top{background:linear-gradient(#1B33DD,#2A47FF 60%,#5C7BFF);color:#fff;padding-block:clamp(36px,6vw,84px)}.top h1{font-size:clamp(34px,5.4vw,72px)}.top p{margin:18px 0 0;max-width:62ch}
 .doc{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:clamp(28px,6vw,100px);padding-block:clamp(36px,5vw,76px)}
 .toc{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--blue) transparent}.toc ol{list-style:none;margin:0;padding:0}.toc li{margin:0;padding:0}.toc a{display:block;padding:9px 0;text-decoration:none;font-weight:600;line-height:1.3}.toc a:hover{text-decoration:underline;text-decoration-thickness:2px}
 article>h2{font-size:clamp(23px,2.5vw,33px);margin:56px 0 14px}article>h2:first-child{margin-top:0}article>p,article>ul{max-width:68ch;margin:0 0 18px}article{overflow-wrap:break-word}article>h3{font-size:clamp(18px,1.6vw,21px);margin:34px 0 10px}article>.sub{padding-inline-start:28px}article ul{padding-inline-start:22px}li{margin-bottom:9px;padding-inline-start:4px}li::marker{color:var(--blue)}
 table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45;margin:0 0 18px}th{text-align:start;padding:0 18px 12px 0;border-bottom:3px solid var(--blue)}td{vertical-align:top;padding:14px 18px 14px 0;border-bottom:2px solid #0A0F3D1f}td:first-child{font-weight:700}
-footer{background:var(--night);color:#fff;padding-block:40px}footer .w{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}footer .lg{margin-inline-end:auto}footer a{padding:10px 0}
 @media(max-width:860px){.doc{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none;font-size:16px;border-bottom:2px solid #0A0F3D1f;padding-bottom:20px}
 .toc ol{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
 table,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tr{border-bottom:3px solid var(--blue);padding-block:16px}td{border:0;padding:3px 0}td:first-child{font-size:19px}td:not(:first-child)::before{content:attr(data-label);display:block;font-size:14px;font-weight:600;color:#4A5590;margin-top:8px}}
-@media(max-width:560px){html{scroll-padding-top:128px}.bar .lg{flex:1 0 calc(100% - 190px);padding:12px 0}.bar a.bk{margin:8px 0 0;padding:0 12px 0 8px;gap:5px}.bar .w{column-gap:14px;padding-bottom:2px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{.bar,.toc,footer{display:none}.doc{display:block}.top{background:none;color:inherit;padding:0}}
+@media print{.toc{display:none}.doc{display:block}.top{background:none;color:inherit;padding:0}}
 """
 
 
 def page(name, logos):
     source, short, description = PAGES[name]
     title, intro, sections, body = licence() if name == "licence" else convert((ROOT / source).read_text(encoding="utf-8"))
-    menu = "".join(
-        f'<a href="{other}.html"{" aria-current=" + chr(34) + "page" + chr(34) if other == name else ""}>{PAGES[other][1]}</a>'
-        for other in PAGES
-    )
     contents = "".join(f'<li><a href="#{anchor}">{text}</a></li>' for anchor, text in sections)
     lines = [
         "<!DOCTYPE html>",
@@ -144,17 +185,18 @@ def page(name, logos):
         '<html lang="en">',
         "<head>",
         '<meta charset="utf-8">',
-        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
         f"<title>{title} | ZORDAR</title>",
         f'<meta name="description" content="{description}">',
         f'<link rel="canonical" href="{SITE}/{name}">',
-        f'<meta property="og:type" content="website"><meta property="og:url" content="{SITE}/{name}"><meta property="og:title" content="ZORDAR: {title}"><meta property="og:description" content="{description}"><meta property="og:image" content="{SITE}/assets/preview.png"><meta name="twitter:card" content="summary_large_image">',
+        f'<meta property="og:type" content="website"><meta property="og:url" content="{SITE}/{name}"><meta property="og:title" content="ZORDAR: {title}"><meta property="og:description" content="{description}"><meta property="og:image" content="{SITE}/assets/preview.png"><meta property="og:site_name" content="ZORDAR"><meta name="twitter:card" content="summary_large_image">',
         '<meta name="theme-color" content="#1B33DD"><link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icon.png">',
         f"<style>{STYLE}</style>",
+        '<link rel="stylesheet" href="assets/frame.css">',
         "</head>",
         "<body>",
         '<a class="skip" href="#main">Skip to the page</a>',
-        f'<header class="bar"><div class="w"><a class="lg" href="./" aria-label="ZORDAR home">{logos[0]}</a>{BACK}{menu}</div></header>',
+        header(name, logos[0]),
         '<main id="main">',
         f'<div class="top"><div class="w"><h1>{title}</h1>{"".join(intro)}</div></div>',
         f'<div class="w doc"><nav class="toc" aria-label="On this page"><ol>{contents}</ol></nav>',
@@ -162,7 +204,7 @@ def page(name, logos):
         *body,
         "</article></div>",
         "</main>",
-        f'<footer><div class="w"><a class="lg" href="./" aria-label="ZORDAR home">{logos[1]}</a>{menu.replace(" aria-current=" + chr(34) + "page" + chr(34), "")}<a href="{REPO}">GitHub</a></div></footer>',
+        footer(logos[1]),
         "<script>if(/\\.vercel\\.app$/.test(location.hostname)){const s=document.createElement('script');s.defer=true;s.src='/_vercel/insights/script.js';document.head.append(s)}</script>",
         '<script src="assets/top.js" defer></script>',
         "</body>",
@@ -172,12 +214,22 @@ def page(name, logos):
     return "\n".join(lines)
 
 
+def framed(name, logos):
+    """The landing or download page with the header and footer put in."""
+    text = (FOLDER / f"{name}.html").read_text(encoding="utf-8")
+    for tag, new in (("header", header(name, logos[0])), ("footer", footer(logos[1]))):
+        text, count = re.subn(rf"<{tag}[ >].*?</{tag}>", lambda _: new, text, flags=re.S)
+        if count != 1:
+            sys.exit(f"{name}.html needs one {tag}, and has {count}")
+    return text
+
+
 def main():
     home = (ROOT / "website/landing/index.html").read_text(encoding="utf-8")
     logos = re.findall(r'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 160".*?</svg>', home, re.S)
     old = []
-    for name in PAGES:
-        text = page(name, logos)
+    for name in ("index", "download", *PAGES):
+        text = page(name, logos) if name in PAGES else framed(name, logos)
         path = FOLDER / f"{name}.html"
         if path.exists() and path.read_text(encoding="utf-8") == text:
             continue

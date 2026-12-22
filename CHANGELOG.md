@@ -36,9 +36,12 @@ Important changes to ZORDAR are listed here, newest first.
 ### Changed
 
 - Duo and Squad teams form at random as players join. Only the host can move, swap or shuffle players, and only before the match
+- Guns do less damage. A sniper shot to the head now takes 70, so no single shot eliminates a player with full health
 - Aiming finds players further away, follows them as they move, and tells head, body, arms and legs apart by their real shape
 - Fast phones use the larger detection model by themselves
 - The gun shows that ammunition never runs out. Reloading is still needed
+- One header and footer on every website page, with a menu on phones and tablets
+- Better page titles, descriptions and search data on the website
 - The website offers the download on the home page, and the file check is now one optional question
 
 ### Fixed
