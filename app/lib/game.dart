@@ -12,6 +12,7 @@ class Quality {
     required this.width,
     required this.people,
     required this.gap,
+    required this.far,
     required this.recording,
     required this.hd,
     required this.rich,
@@ -21,14 +22,16 @@ class Quality {
     width: 320,
     people: 3,
     gap: 120,
+    far: false,
     recording: false,
     hd: false,
     rich: false,
   );
   static const _medium = Quality(
-    width: 480,
+    width: 640,
     people: 4,
     gap: 80,
+    far: true,
     recording: true,
     hd: false,
     rich: true,
@@ -37,6 +40,7 @@ class Quality {
     width: 640,
     people: 6,
     gap: 50,
+    far: true,
     recording: true,
     hd: true,
     rich: true,
@@ -53,6 +57,9 @@ class Quality {
   };
 
   final int width, people, gap;
+
+  /// Looks twice, so that people far away are found too.
+  final bool far;
   final bool recording, hd;
 
   /// Extra decoration, such as streaks of light on Home.
@@ -81,8 +88,12 @@ class Game {
 
   Quality get quality => Quality.of(store.graphics, info);
   bool get calm => store.calm || info.calm;
-  String get model => store.fullModel && info.models.contains('full')
+  String get model => !info.models.contains('full')
+      ? info.models.first
+      : store.fullModel
       ? 'full'
+      : quality.far
+      ? 'auto'
       : info.models.first;
 
   static Game of(BuildContext context) =>

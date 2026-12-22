@@ -29,6 +29,9 @@ class Seat {
   bool sharing = false;
   bool recording = false;
   Link? link;
+
+  /// When the last message came from this phone.
+  int heard = 0;
 }
 
 /// The lobby and the running match, on the host's phone.
@@ -59,10 +62,29 @@ class HostSession {
   ({double lat, double lon})? _origin;
 
   /// Starts the regular updates. Tests call [tick] themselves instead.
-  void run() => _timer ??= Timer.periodic(
-    const Duration(milliseconds: 50),
-    (_) => tick(),
-  );
+  void run() =>
+      _timer ??= Timer.periodic(const Duration(milliseconds: 50), (_) {
+        _dropSilent();
+        tick();
+      });
+
+  int _looked = 0;
+
+  /// A phone that walks out of range does not say goodbye, and its connection
+  /// can look open for minutes.
+  void _dropSilent() {
+    final t = now(), slept = t - _looked > 1000;
+    _looked = t;
+    for (final s in seats.values.toList()) {
+      // If this phone itself was asleep, the others were not silent.
+      if (slept) s.heard = t;
+      final link = s.link;
+      if (phase != HostPhase.playing || link == null) continue;
+      if (t - s.heard <= Tuning.silence) continue;
+      _lost(s);
+      link.close();
+    }
+  }
 
   void connect(Link link, {void Function()? onClosed}) {
     Seat? seat;
@@ -85,9 +107,11 @@ class HostSession {
           if (m['t'] == 'hello') {
             seat = _hello(link, m);
             if (seat != null) hello.cancel();
+            seat?.heard = t;
           }
           return;
         }
+        seat!.heard = t;
         if (seat!.link == link) _message(seat!, m);
       },
       onDone: () {

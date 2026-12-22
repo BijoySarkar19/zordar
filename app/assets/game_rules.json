@@ -10,6 +10,7 @@
   "scoreLimit": { "enabledAtFirst": false, "default": 30 },
   "health": 100,
   "respawn": { "waitSeconds": 5, "protectionSeconds": 3 },
+  "connectionLost": { "endSeconds": 10 },
   "damage": {
     "rifle": { "head": 50, "body": 25, "limb": 15 },
     "smg": { "head": 30, "body": 15, "limb": 10 },

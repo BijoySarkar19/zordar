@@ -108,8 +108,9 @@ class SettingsPanel extends StatelessWidget {
           const Head('For testers'),
           if (game.info.models.contains('full'))
             SwitchRow(
-              'Larger detection model',
-              note: 'May aim better, but is slower and warmer',
+              'Always use the larger detection model',
+              note:
+                  'Fast phones already choose it. Slower and warmer on others',
               on: store.fullModel,
               onChanged: (v) => store.change(() => store.fullModel = v),
             ),

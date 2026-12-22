@@ -40,7 +40,7 @@ class _TestLogPanelState extends State<TestLogPanel> {
           fact('Network, one way', '${log.delay} ms'),
           fact('Memory', '${log.stats.memory} MB'),
           fact('Battery', log.stats.heatText),
-          fact('Model', game.model),
+          fact('Model', log.model ?? game.model),
           const SizedBox(height: 16),
           GoButton(
             _copied ? 'Copied' : 'Copy as text',
@@ -76,6 +76,11 @@ class _ShotLine extends StatelessWidget {
     s.hit ? 'Hit, ${s.result}' : 'No hit, ${s.result ?? 'no answer'}',
     note:
         '${s.gun.label}. Saw ${s.seen?.label ?? 'nobody'}'
+        '${s.seen != null
+            ? ''
+            : s.inView == 0
+            ? ', none in the picture'
+            : ', ${s.off?.toStringAsFixed(1) ?? '?'}° off'}'
         '${s.distance == null ? '' : ' at ${s.distance!.toStringAsFixed(1)} m'}'
         '${s.answer == null ? '' : '. ${s.answer} ms'}',
     end: Text(

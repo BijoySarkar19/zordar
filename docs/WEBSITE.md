@@ -34,7 +34,8 @@ Until the first release, the button says "Follow on GitHub", not "Download".
 - One button to the newest `ZORDAR.apk`, with version, size and date from GitHub Releases
 - Steps to install an APK, with pictures, including Android's warning about apps from outside the store
 - Supported devices, and an honest note about iPhone and iPad
-- A checksum, so people can verify the file
+- An optional question with the checksum, shown only when there is a file to compare
+- A test version is offered, and named as one, until there is a finished release
 
 ## Search
 

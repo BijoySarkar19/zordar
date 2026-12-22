@@ -74,7 +74,7 @@ Encrypt match traffic with a key made from the match key. Check the size and con
 
 Phones measure the delay to the host often, so shot times can be compared.
 
-If a player disconnects, hold their place for 30 seconds. If the host leaves, end the match and show the last scores.
+If a player disconnects, hold their place for 10 seconds. If the host is silent for 3 seconds or leaves, show a 10-second countdown while trying to connect again, then end the match and show the last scores.
 
 ## Hits
 

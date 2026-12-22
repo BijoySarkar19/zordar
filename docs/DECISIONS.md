@@ -10,6 +10,8 @@ What was chosen while building the app, where the [product requirements](PRD.md)
 | May a protected player shoot? | No. Protection works both ways, so nobody can use it to attack | `match_engine.dart` |
 | What happens after Step out? | The player cannot shoot or be hit, and returns through the respawn wait | `match_engine.dart` |
 | Colours of the body image | One hit area turns yellow below 25 damage and red from 25 up | `hud_art.dart` |
+| How close a shot must be | On the body, or beside it by up to 7% of the length of the trunk plus 0.8% of the picture's height. The detector and a hand are never exact | `aim.dart` |
+| When is a connection lost? | After 3 seconds without a word. Phones speak every 0.7 seconds | `tuning.dart` |
 | Picking up a gun you already carry | It fills that gun's magazine | `match_engine.dart` |
 
 ## Changes to the plan
@@ -22,7 +24,13 @@ What was chosen while building the app, where the [product requirements](PRD.md)
 
 **Face pictures pass through the host.** Phones connect only to the host, so the host's phone hands a face picture to the player who fired. It is not saved there.
 
-**Recording turns your own front camera off.** Few phones can use both cameras and record at once. While you record, your face is not captured. You can still see the faces of players you hit, if they share them.
+**Your face in the video, where the phone allows it.** Filming with both cameras and finding people at the same time is more than many phones can do. ZORDAR asks for it when recording starts. If the phone refuses, the front camera turns off, the player is told, and the video shows the back camera. With both, the video is at most 720p. Only the player's own face is recorded. Other players agreed to a short reaction, not to being filmed. Turning the front camera off during a recording ends the video, because the camera must really stop.
+
+**A second look at the middle.** The first match on real phones had many shots that saw nobody. The detector shrinks each picture to 224 points, so a player 6 metres away is only about 50 points tall. When nobody large is near the crosshair, the middle of the picture is searched again at twice the size. Low graphics leaves this out.
+
+**Fast phones move up to the full model.** A match starts with the small model. If it needs less than 45 ms a picture, the phone changes to the full one, and goes back if that needs more than 90 ms. The test log says which one was used.
+
+**People are followed between pictures.** The game measures how fast each player moves across the picture and moves the body along, for at most a quarter of a second. Somebody the detector misses is kept for 0.3 seconds.
 
 **iPhone.** It uses Apple's own body detection, so no model is included. Recording and firing with the volume button are not available there.
 

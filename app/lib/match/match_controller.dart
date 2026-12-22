@@ -15,6 +15,7 @@ import '../rules/geometry.dart';
 import '../rules/tuning.dart';
 import '../store.dart';
 import '../vision/aim.dart';
+import '../vision/follower.dart';
 import '../vision/native.dart';
 import 'host_session.dart';
 import 'match_engine.dart';
@@ -22,7 +23,15 @@ import 'player_session.dart';
 import 'target_resolver.dart';
 
 class LoggedShot {
-  LoggedShot(this.time, this.gun, this.seen, this.distance, this.age);
+  LoggedShot(
+    this.time,
+    this.gun,
+    this.seen,
+    this.distance,
+    this.age, {
+    this.inView = 0,
+    this.off,
+  });
   final DateTime time;
   final Gun gun;
 
@@ -32,6 +41,10 @@ class LoggedShot {
 
   /// How old the picture was, in milliseconds.
   final int age;
+
+  /// People in the picture, and how many degrees away the nearest one was.
+  final int inView;
+  final double? off;
   final Stopwatch _wait = Stopwatch()..start();
 
   /// Waiting for the host until this is set.
@@ -55,6 +68,9 @@ class TestLog {
   final List<LoggedShot> shots = [];
   double perSecond = 0;
   int took = 0, age = 0, delay = 0;
+
+  /// The model in use, when the phone chooses it by itself.
+  String? model;
   PhoneStats stats = const PhoneStats();
 
   void clear() => shots.clear();
@@ -69,17 +85,19 @@ class TestLog {
     return [
       'ZORDAR hit test',
       'Phone: ${info.model}, ${info.system}, ${info.memory} MB',
-      'Detection: $model, ${perSecond.toStringAsFixed(1)} a second, $took ms',
+      'Detection: ${this.model ?? model}, ${perSecond.toStringAsFixed(1)} a second, $took ms',
       'Memory: ${stats.memory} MB. Battery: ${stats.heatText}',
       'Network, one way: $delay ms. Shot to answer, middle value: $middle',
       'Last ${last.length} shots: ${last.where((s) => s.hit).length} hits',
       '',
-      'Shot | Gun | Seen | Metres | Result | Damage | Answer ms',
+      'Shot | Gun | Seen | Metres | Result | Damage | Answer ms | In view '
+          '| Off by',
       for (final (i, s) in shots.indexed)
         '${i + 1} | ${s.gun.label} | ${s.seen?.label ?? 'nobody'} '
             '| ${s.distance?.toStringAsFixed(1) ?? '-'} '
             '| ${s.result ?? 'no answer'} | ${s.damage ?? '-'} '
-            '| ${s.answer ?? '-'}',
+            '| ${s.answer ?? '-'} | ${s.inView} '
+            '| ${s.off == null ? '-' : '${s.off!.toStringAsFixed(1)}°'}',
     ].join('\n');
   }
 }
@@ -172,6 +190,7 @@ class MatchController extends ChangeNotifier {
   CameraFacts facts = const CameraFacts();
   String? cameraProblem;
   Frame? _frame;
+  final _follower = Follower();
   final _frameAge = Stopwatch();
   int _frameDelay = 0;
   double yaw = 0, pitch = 0;
@@ -215,7 +234,9 @@ class MatchController extends ChangeNotifier {
   int get _now => _clock.elapsedMilliseconds;
 
   bool get isHost => host != null;
-  bool get canRecord => facts.record;
+  bool get canRecord =>
+      facts.record ||
+      _frontWithBack && game.quality.recording && game.info.recording;
 
   // The camera and sensors
 
@@ -286,6 +307,7 @@ class MatchController extends ChangeNotifier {
     sharing = false;
     myFace = theirFace = null;
     _frame = null;
+    _follower.clear();
     _front = FrontCamera.off;
     _zoom = 1;
   }
@@ -297,9 +319,13 @@ class MatchController extends ChangeNotifier {
         CameraPlan(
           front: _front,
           back: _front == FrontCamera.only ? BackCamera.none : BackCamera.pose,
-          record: q.recording && game.info.recording && !_frontWithBack,
+          record:
+              q.recording &&
+              game.info.recording &&
+              (!_frontWithBack || _filmBoth),
           hd: q.hd,
           model: game.model,
+          far: q.far,
           width: q.width,
           people: q.people,
           gap: q.gap,
@@ -313,11 +339,15 @@ class MatchController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  /// Both cameras and a video together. Asked for only when recording starts,
+  /// because it is a lot of work for a phone.
+  bool _filmBoth = false;
   bool get _frontWithBack => _front == FrontCamera.both;
 
   void toggleZoom() async {
     final used = await game.phone.zoom(zoomed ? 1 : 2);
     _zoom = used;
+    _follower.clear();
     notifyListeners();
   }
 
@@ -327,10 +357,10 @@ class MatchController extends ChangeNotifier {
     return Aim(across: narrow(facts.across), down: narrow(facts.down));
   }
 
-  Target? _target() {
-    final f = _frame;
+  Target? _target([Frame? moved]) {
+    final f = moved ?? _follower.now(_now);
     // An old picture says nothing about now.
-    if (f == null || _frameAge.elapsedMilliseconds > 500) return null;
+    if (f == null) return null;
     return _aim.at(f, yaw: _aimed ? yaw : null, pitch: _aimed ? pitch : null);
   }
 
@@ -346,14 +376,23 @@ class MatchController extends ChangeNotifier {
           ..reset()
           ..start();
         _frameDelay = e.age;
+        _follower.add(e.frame, _now - e.age, _aim);
         _frames++;
         game.log
           ..took = e.took
+          ..model = e.model
           ..age = e.age;
         _dark = e.light < .07 ? _dark + 1 : 0;
         if (_dark > 40) _warn(Warning.dark);
         locked.value = _target()?.part;
         _lookForPickup();
+      case BothFailed():
+        if (_front != FrontCamera.both || !_filmBoth) return;
+        _front = FrontCamera.off;
+        _filmBoth = false;
+        myFace = null;
+        unawaited(_camera());
+        _toast('This phone cannot film both cameras. Record again');
       case CameraBroke():
         cameraProblem = CameraBroke.text;
         notifyListeners();
@@ -364,6 +403,8 @@ class MatchController extends ChangeNotifier {
         _tracker?.heading = e.heading;
         direction.value = e.heading;
         tilt.value = e.pitch;
+        // The crosshair turns red at the moment it touches somebody.
+        locked.value = _target()?.part;
       case PhoneMoved():
         _tracker?.moved(e.ms, e.force);
         _force = _force * .98 + e.force * .02;
@@ -379,6 +420,13 @@ class MatchController extends ChangeNotifier {
         savingVideo = e.state == 'saving';
         recording = false;
         session.recording(false);
+        if (e.state == 'saving' &&
+            sharing &&
+            _front == FrontCamera.off &&
+            facts.both &&
+            _timers.isNotEmpty) {
+          unawaited(_startFront());
+        }
         if (e.state == 'saved') _toast('Video saved to your gallery');
         if (e.state == 'failed') _toast('The video could not be saved');
       case AppPaused():
@@ -498,7 +546,7 @@ class MatchController extends ChangeNotifier {
       s.reload();
       return;
     }
-    final target = _target();
+    final frame = _follower.now(_now), target = _target(frame);
     final gun = s.gun;
     final fired = s.fire(
       part: target?.part,
@@ -520,6 +568,14 @@ class MatchController extends ChangeNotifier {
           target?.part,
           target?.distance,
           _frameDelay + _frameAge.elapsedMilliseconds,
+          inView: frame?.people.length ?? 0,
+          off: frame == null
+              ? null
+              : _aim.offBy(
+                  frame,
+                  yaw: _aimed ? yaw : null,
+                  pitch: _aimed ? pitch : null,
+                ),
         ),
       );
     if (log.length > 500) log.removeAt(0);
@@ -774,23 +830,36 @@ class MatchController extends ChangeNotifier {
       final answer = await game.phone.permission('camera');
       if (answer != 'granted') return;
     }
+    if (recording && !on && _front != FrontCamera.off) {
+      // The camera must really stop, and that ends the video.
+      await _setRecording(false);
+    }
     sharing = on;
     myFace = theirFace = null;
     session.sharing(on);
-    if (on) {
-      // Ask for both. Phones that cannot do it say so in the answer.
-      _front = recording ? FrontCamera.off : FrontCamera.both;
-      await _camera();
-      if (!facts.front && !_disposed) {
-        _front = FrontCamera.off;
-        await _camera();
-        _toast('Your face shows only when you are eliminated');
-      }
+    if (recording) {
+      // Changing cameras now would cut the video off.
+      if (on) _toast('Your camera turns on after this video');
+    } else if (on) {
+      await _startFront();
     } else {
       _front = FrontCamera.off;
+      _filmBoth = false;
       await _camera();
     }
     notifyListeners();
+  }
+
+  Future<void> _startFront() async {
+    // Ask for both. Phones that cannot do it say so in the answer.
+    _front = FrontCamera.both;
+    _filmBoth = false;
+    await _camera();
+    if (!facts.front && !_disposed) {
+      _front = FrontCamera.off;
+      await _camera();
+      _toast('Your face shows only when you are eliminated');
+    }
   }
 
   /// For phones that cannot run both cameras together.
@@ -835,11 +904,15 @@ class MatchController extends ChangeNotifier {
     final mic =
         game.store.micInVideos &&
         await game.phone.permission('mic') == 'granted';
-    if (_frontWithBack) {
-      // One phone cannot do both cameras and a video at the same time.
-      _front = FrontCamera.off;
-      myFace = null;
+    if (_frontWithBack && !facts.record) {
+      _filmBoth = true;
       await _camera();
+      if (!facts.front) {
+        _front = FrontCamera.off;
+        _filmBoth = false;
+        myFace = null;
+        _toast('This phone cannot film both cameras. Only the back one is on');
+      }
     }
     if (!facts.record) return _toast('This phone cannot record while playing');
     try {
@@ -864,26 +937,54 @@ class MatchController extends ChangeNotifier {
     }
     if (reconnecting) return;
     reconnecting = true;
+    holdFire(false);
+    // Shots the host never answered.
+    for (final shot in game.log.shots) {
+      if (shot.result == null) shot.finish('host lost');
+    }
+    game.sounds.play('warning');
+    game.phone.vibrate(300).ignore();
     notifyListeners();
-    final began = _now;
-    while (!_disposed && _now - began < Tuning.holdPlace - 2000) {
+    // Ends on time, even while an attempt to connect is still waiting.
+    _ending?.cancel();
+    _ending = Timer(Duration(milliseconds: math.max(0, session.endsIn)), () {
+      if (!_disposed && session.lost) session.giveUp();
+    });
+    bool trying() =>
+        !_disposed && session.lost && session.phase == PlayerPhase.playing;
+    while (trying()) {
       try {
         final link = await connectToHost(to);
-        if (_disposed) {
+        if (!trying()) {
           await link.close();
-          return;
+          break;
         }
         session.resume(link);
         await Future<void>.delayed(const Duration(milliseconds: 1500));
-        if (!session.lost) break;
       } catch (_) {
-        await Future<void>.delayed(const Duration(seconds: 2));
+        await Future<void>.delayed(const Duration(milliseconds: 700));
       }
     }
     reconnecting = false;
     if (_disposed) return;
-    if (session.lost) session.giveUp();
+    if (!session.lost) {
+      _ending?.cancel();
+      _toast('Connected again');
+      if (sharing) session.sharing(true);
+      if (recording) session.recording(true);
+    }
     notifyListeners();
+  }
+
+  Timer? _ending;
+
+  /// Seconds until the match ends because of a lost connection, or null. A
+  /// guest has lost the host; a host has lost everyone else.
+  int? get endsIn {
+    final left = session.lost && session.phase == PlayerPhase.playing
+        ? session.endsIn
+        : host?.engine?.alone(host!.now());
+    return left == null ? null : math.max(0, (left / 1000).ceil());
   }
 
   void _saveResult() {
@@ -908,6 +1009,7 @@ class MatchController extends ChangeNotifier {
     _disposed = true;
     _life.dispose();
     unawaited(leaveMatch());
+    _ending?.cancel();
     _noteTimer?.cancel();
     _toastTimer?.cancel();
     _events.cancel();

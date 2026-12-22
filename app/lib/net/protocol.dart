@@ -3,7 +3,7 @@ import '../match/target_resolver.dart';
 import '../rules/game_rules.dart';
 
 /// Players must run the same version. Raise this when messages or rules change.
-const protocolVersion = 1;
+const protocolVersion = 2;
 
 typedef _Check = bool Function(Object? v);
 

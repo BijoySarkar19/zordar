@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -51,6 +52,7 @@ class _MatchScreenState extends State<MatchScreen>
   void dispose() {
     _clock.cancel();
     _spin.dispose();
+    if (!_drawing) _face?.dispose();
     super.dispose();
   }
 
@@ -88,6 +90,7 @@ class _MatchScreenState extends State<MatchScreen>
         game.store.hud,
         _data(game),
         const Size(960, 540),
+        face: await _myFace(),
       );
       final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
       image.dispose();
@@ -99,6 +102,20 @@ class _MatchScreenState extends State<MatchScreen>
     } finally {
       _drawing = false;
     }
+  }
+
+  Uint8List? _faceFrom;
+  ui.Image? _face;
+
+  /// Only this player's own face goes into the video. The others agreed to a
+  /// short reaction, not to being recorded.
+  Future<ui.Image?> _myFace() async {
+    final jpeg = c.myFace;
+    if (identical(jpeg, _faceFrom)) return _face;
+    final image = jpeg == null ? null : await decodeImageFromList(jpeg);
+    _face?.dispose();
+    _faceFrom = jpeg;
+    return _face = image;
   }
 
   HudData _data(Game game) {
@@ -369,15 +386,26 @@ class _MatchScreenState extends State<MatchScreen>
             .copyWith(shadows: _shade),
   );
 
+  /// Who is making a video. Everyone sees it, the player who records too.
+  String? _filming() {
+    final me = s.player(s.id)?.name;
+    final names = [
+      if (c.recording) 'You',
+      for (final n in s.recorders)
+        if (n != me) n,
+    ];
+    if (names.isEmpty) return null;
+    final one = names.length == 1 && !c.recording;
+    return '${names.join(' and ')} ${one ? 'is' : 'are'} recording';
+  }
+
   /// Countdown rings, warnings and short messages, below the timer.
   Widget _top(Game game, Size size) {
     final unit = size.height / HudItem.designHeight;
     final warn = c.warning, grenade = s.warning;
     final aiming = s.state == LifeState.aimingGrenade;
-    final others = s.recorders.where((n) => n != s.player(s.id)?.name).toList();
-    final toast = s.lost
-        ? 'Connection lost. Trying again.'
-        : c.cameraProblem ?? c.toast;
+    final filming = _filming();
+    final toast = c.cameraProblem ?? c.toast, ends = c.endsIn;
     return Positioned(
       left: size.width * .27,
       right: size.width * .27,
@@ -407,6 +435,13 @@ class _MatchScreenState extends State<MatchScreen>
                 metres: grenade.distance,
                 left: grenade.at - s.hostNow,
               ),
+            ),
+          if (ends != null)
+            _Ending(
+              left: ends,
+              title: s.lost ? 'Host lost' : 'Everyone else is gone',
+              text: s.lost ? 'Trying to connect again.' : 'Waiting for them.',
+              calm: game.calm,
             ),
           if (warn != null)
             Semantics(
@@ -438,13 +473,12 @@ class _MatchScreenState extends State<MatchScreen>
                 child: _say(toast, 16, plain: true),
               ),
             ),
-          if (others.isNotEmpty)
+          if (filming != null)
             IgnorePointer(
               child: Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: _say(
-                  '${others.join(' and ')} '
-                  '${others.length == 1 ? 'is' : 'are'} recording',
+                  filming,
                   13.5,
                   plain: true,
                   colour: const Color(0xFFFF9AA0),
@@ -455,6 +489,53 @@ class _MatchScreenState extends State<MatchScreen>
       ),
     );
   }
+}
+
+/// Counts down to the end of a match that lost its connection.
+class _Ending extends StatelessWidget {
+  const _Ending({
+    required this.left,
+    required this.title,
+    required this.text,
+    required this.calm,
+  });
+  final int left;
+  final String title, text;
+  final bool calm;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Semantics(
+      liveRegion: true,
+      label: '$title. The match ends in $left seconds',
+      child: ExcludeSemantics(
+        child: Column(
+          children: [
+            _MatchScreenState._say(title, 17, colour: Z.amber),
+            const SizedBox(height: 2),
+            _MatchScreenState._say(
+              '$text The match ends in',
+              14,
+              plain: true,
+            ),
+            TweenAnimationBuilder<double>(
+              key: ValueKey(left),
+              tween: Tween(begin: calm ? 1 : 1.35, end: 1),
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOut,
+              builder: (_, scale, child) =>
+                  Transform.scale(scale: scale, child: child),
+              child: _MatchScreenState._say(
+                '$left',
+                40,
+                colour: left <= 3 ? Z.hit : Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Acts at the first touch and works while other fingers are down.
@@ -647,7 +728,7 @@ class _SightState extends State<_Sight> with TickerProviderStateMixin {
           child: RepaintBoundary(
             child: AnimatedBuilder(
               animation: Listenable.merge([_kick, _mark, widget.c.locked]),
-              builder: (_, _) => CustomPaint(
+              builder: (_, child) => CustomPaint(
                 painter: CrosshairPainter(
                   colour: widget.c.locked.value == null ? Colors.white : Z.hit,
                   kick: 1 - Curves.easeOut.transform(_kick.value),
@@ -655,13 +736,50 @@ class _SightState extends State<_Sight> with TickerProviderStateMixin {
                 foregroundPainter: _mark.isCompleted
                     ? null
                     : _MarkPainter(_mark.value, head: widget.c.lastMarkHead),
+                child: child,
               ),
+              child: _Part(widget.c.locked),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Names the part under the crosshair, just below it.
+class _Part extends StatelessWidget {
+  const _Part(this.part);
+  final ValueNotifier<BodyPart?> part;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: part,
+    builder: (_, p, _) => p == null
+        ? const SizedBox.expand()
+        : OverflowBox(
+            maxWidth: 200,
+            alignment: Alignment.bottomCenter,
+            child: FractionalTranslation(
+              translation: const Offset(0, 1.05),
+              child: Text(
+                switch (p.area) {
+                  HitArea.head => 'Head',
+                  HitArea.body => 'Body',
+                  HitArea.limb =>
+                    p == BodyPart.leftArm || p == BodyPart.rightArm
+                        ? 'Arm'
+                        : 'Leg',
+                },
+                textAlign: TextAlign.center,
+                style: ZText.display(
+                  12,
+                  color: p.area == HitArea.head ? Z.amber : Colors.white,
+                ).copyWith(shadows: _shade),
+              ),
+            ),
+          ),
+  );
 }
 
 class _MarkPainter extends CustomPainter {

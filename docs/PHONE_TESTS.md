@@ -28,7 +28,7 @@ If Android says **App not installed**, remove the old ZORDAR first, then install
 3. Stand 5 metres apart in normal room light. B stands still.
 4. A aims at B and fires 10 shots, one at a time. Count the ones that hit.
 5. On A, open **Settings**, then **Hit test log**, and copy the report.
-6. Repeat at 2 and 8 metres, and once with the other detection model.
+6. Repeat at 2 and 8 metres. Also aim at the head, an arm and a leg. The word under the crosshair should name the right part.
 
 **Pass:** 8 of 10 at 5 metres, and most delays under 150 ms. This finishes phase 2.
 
@@ -36,14 +36,15 @@ If Android says **App not installed**, remove the old ZORDAR first, then install
 
 ## 3. A full 1v1 (two phones, 15 minutes)
 
-Play 5 minutes to the end. Heal, throw a grenade, swap guns, and let a player be eliminated and return. Turn Wi-Fi off on B for 10 seconds, then on again.
+Play 5 minutes to the end. Heal, throw a grenade, swap guns, and let a player be eliminated and return. Turn Wi-Fi off on B for 4 seconds, then on again. At the end, start another match and close ZORDAR on the host.
 
-**Pass:** B comes back, and both phones show the same final score. This finishes phase 3.
+**Pass:** B comes back, and both phones show the same final score. When the host closes, B counts down from 10 and shows the scores. This finishes phase 3.
 
 ## 4. The extras (one or two phones)
 
 - Turn on the front camera on both phones, then hit each other. Does the face box show the other player?
-- Record one minute. Does the video open in the gallery, with sound?
+- Record one minute. Does everyone see who is recording? Does the video open in the gallery, with sound?
+- Turn the front camera on, then record. Is your face in the video, or does the phone say it cannot film both cameras?
 - Walk around for two minutes. Does the map roughly follow you, indoors and outdoors?
 - Play for 20 minutes. Write down the battery used, and whether the phone got hot.
 

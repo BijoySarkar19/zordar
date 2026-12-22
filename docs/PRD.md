@@ -57,6 +57,7 @@ Every mode is a respawn deathmatch. The host picks the arena and a match time of
 - **Arenas:** one room, whole house or outdoors.
 - **Respawn:** 5 seconds out, then 3 seconds of protection.
 - **Joining:** connect to the host's Wi-Fi or hotspot, scan the host's code or type it, and choose a nickname. There is no sign-up.
+- **Lost connection:** if the host's phone or its connection is gone, every guest sees a 10-second countdown while the phone tries to connect again. Then the match ends with the last scores. A guest who drops out keeps their place for the same 10 seconds.
 - **Results:** eliminations, deaths, accuracy, damage and best player.
 
 ## Damage
@@ -75,6 +76,8 @@ These are starting values, to be tuned in playtests.
 ## Guns
 
 Each player chooses two guns before the match. One is in hand, one is on the shoulder, and a button swaps them. The choice is locked until the match ends.
+
+No gun ever runs out of ammunition. Each gun has a magazine, and the player must reload when it is empty.
 
 ## Grenades
 
@@ -106,6 +109,7 @@ A living player can aim at an eliminated player up close and take one gun, plus 
 Everything is small, see-through and near the edges, with no filled boxes. A thin dark shadow keeps it readable.
 
 - **Body image:** head, body, arms and legs are marked separately. White means no damage, yellow light and red heavy. Health is shown out of 100.
+- **Crosshair:** turns red on a player and names the part it is on: head, body, arm or leg.
 - **Hit message:** attacker's name, gun icon and damage.
 - **Buttons:** see Button editor. Volume-button firing is optional.
 - **Always visible:** Step out and safety warnings cannot be made fully invisible.
@@ -154,7 +158,7 @@ A small camera button turns the front camera on or off at any time. It is off at
 
 ## Recording
 
-A record button saves gameplay as a full HD MP4 to the gallery. Everyone sees a sign while someone records. Phones that cannot keep up drop to 720p, and recording may be off on 2 GB phones.
+A record button saves gameplay as a full HD MP4 to the gallery. Everyone sees a sign while someone records, including the player who records. If the front camera is on and the phone can film with both cameras, the player's own face is in the video too. Other players' faces are not. Phones that cannot keep up drop to 720p, and recording may be off on 2 GB phones.
 
 ## Devices
 

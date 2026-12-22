@@ -23,6 +23,14 @@ class Person {
   /// x, y and score for each joint.
   final List<double> points;
   final List<double> outfit;
+
+  Person moved(double right, double down) => Person([
+    for (var i = 0; i + 2 < points.length; i += 3) ...[
+      points[i] + right,
+      points[i + 1] + down,
+      points[i + 2],
+    ],
+  ], outfit);
 }
 
 /// Everyone in one picture, and where the phone pointed when it was taken.
@@ -59,6 +67,10 @@ class Aim {
   /// Shoulders to hips on an adult, in metres.
   static const _torso = .5;
 
+  /// How far beside a body still counts: a share of the body's size, for a
+  /// detector that is never exact, and a share of the picture, for the hand.
+  static const _nearBody = .07, _nearPicture = .008;
+
   /// Where the centre of the screen is now, in a picture taken a moment ago,
   /// from how far the phone has turned since.
   (double, double) crosshair(Frame f, double? yaw, double? pitch) {
@@ -79,15 +91,33 @@ class Aim {
     final (x, y) = crosshair(f, yaw, pitch);
     if (x < 0) return null;
     Target? best;
-    var bestSize = 0.0;
+    var bestSize = 0.0, bestInside = false;
     for (final p in f.people) {
       final body = _Body(p, f.aspect);
-      final part = body.partAt(x * f.aspect, y);
-      if (part == null || body.size <= bestSize) continue;
+      final (part, off) = body.nearest(x * f.aspect, y);
+      if (part == null || off > body.size * _nearBody + _nearPicture) continue;
+      // Really on somebody counts before nearly on somebody else.
+      final inside = off <= 0;
+      if (bestInside && !inside) continue;
+      if (inside == bestInside && body.size <= bestSize) continue;
       bestSize = body.size;
+      bestInside = inside;
       best = Target(p, part, distanceTo(p, f.aspect));
     }
     return best;
+  }
+
+  /// How many degrees the crosshair is from the nearest person, for the test
+  /// log. Null when nobody is in the picture.
+  double? offBy(Frame f, {double? yaw, double? pitch}) {
+    final (x, y) = crosshair(f, yaw, pitch);
+    if (x < 0) return null;
+    double? best;
+    for (final p in f.people) {
+      final (part, off) = _Body(p, f.aspect).nearest(x * f.aspect, y);
+      if (part != null && off < (best ?? 1e9)) best = off;
+    }
+    return best == null ? null : math.max(0, best) * down;
   }
 
   /// The person nearest the centre, for scanning outfits and pickups.
@@ -106,9 +136,17 @@ class Aim {
     return best;
   }
 
+  /// The middle of somebody, in shares of the picture, and their size in
+  /// picture heights.
+  ((double, double), double) place(Person p, double aspect) {
+    final body = _Body(p, aspect), c = body.middle;
+    if (c == null) return ((0, 0), 0);
+    return ((c.$1 / aspect, c.$2), body.size);
+  }
+
   double? distanceTo(Person p, double aspect) {
-    final length = _Body(p, aspect).torso;
-    if (length == null || length < .005) return null;
+    final length = _Body(p, aspect).size;
+    if (length < .005) return null;
     // Heights in the picture grow as the tangent of the angle.
     return _torso / (length * 2 * math.tan(rad(down / 2)));
   }
@@ -140,70 +178,111 @@ class _Body {
   );
   late final (double, double)? middle = _mid(_shoulders, _hips);
 
-  late final double? torso = _shoulders == null || _hips == null
-      ? null
-      : _far(_shoulders, _hips);
+  /// Shoulders to hips, as it would look standing straight. Somebody who bends
+  /// over or turns looks shorter one way, so the longest clue is used. An
+  /// adult's shoulders and thighs are a little shorter than the trunk.
+  late final double size = [
+    _apart(_shoulders, _hips),
+    _apart(_j(Joint.leftShoulder), _j(Joint.rightShoulder)) * 1.3,
+    _apart(_j(Joint.leftHip), _j(Joint.leftKnee)) * 1.1,
+    _apart(_j(Joint.rightHip), _j(Joint.rightKnee)) * 1.1,
+  ].reduce(math.max);
 
-  /// Scale for how thick arms and legs are. Close up, the hips may be out of
-  /// the picture, so the shoulders are used instead.
-  late final double size =
-      torso ??
-      switch ((_j(Joint.leftShoulder), _j(Joint.rightShoulder))) {
-        (final a?, final b?) => _far(a, b) * 1.3,
-        _ => 0,
-      };
+  static double _apart((double, double)? a, (double, double)? b) =>
+      a == null || b == null ? 0 : _far(a, b);
 
-  BodyPart? partAt(double x, double y) {
-    if (size <= 0) return null;
-    if (_onHead(x, y)) return BodyPart.head;
-    if (_onTorso(x, y)) return BodyPart.body;
-    for (final (part, joints, width) in _limbs) {
+  /// The part at a point, or the closest one, and how far outside it the point
+  /// is. Zero or less means it is on the body.
+  (BodyPart?, double) nearest(double x, double y) {
+    if (size <= 0) return (null, double.infinity);
+    final head = _headOff(x, y), trunk = _trunkOff(x, y);
+    if (head <= 0) return (BodyPart.head, head);
+    BodyPart? part;
+    var off = double.infinity;
+    void offer(BodyPart p, double d) {
+      if (d < off) (part, off) = (p, d);
+    }
+
+    for (final (p, joints, width) in _limbs) {
       for (var i = 0; i + 1 < joints.length; i++) {
-        final a = _j(joints[i]), b = _j(joints[i + 1]);
-        if (a != null && b != null && _near(x, y, a, b) < size * width) {
-          return part;
+        final a = _j(joints[i]);
+        var b = _j(joints[i + 1]);
+        if (a == null || b == null) continue;
+        // The wrist is not the end of an arm: there is a hand after it.
+        final lower = i == 1, arm = _isArm(p);
+        if (arm && lower) {
+          b = (b.$1 + (b.$1 - a.$1) * .3, b.$2 + (b.$2 - a.$2) * .3);
         }
+        final d = _near(x, y, a, b) - size * width;
+        // A forearm that is clearly seen is held in front of the chest.
+        if (arm && lower && d <= 0 && _sure(joints[1]) && _sure(joints[2])) {
+          return (p, d);
+        }
+        offer(p, d);
       }
     }
-    return null;
+    if (trunk <= 0) return (BodyPart.body, trunk);
+    offer(BodyPart.body, trunk);
+    // Beside the ear is the head, not the shoulder below it.
+    offer(BodyPart.head, head);
+    return (part, off);
   }
+
+  static bool _isArm(BodyPart p) =>
+      p == BodyPart.leftArm || p == BodyPart.rightArm;
+
+  bool _sure(int joint) => p.points[joint * 3 + 2] > .7;
 
   static const _limbs = [
     (
       BodyPart.leftArm,
       [Joint.leftShoulder, Joint.leftElbow, Joint.leftWrist],
-      .14,
+      .12,
     ),
     (
       BodyPart.rightArm,
       [Joint.rightShoulder, Joint.rightElbow, Joint.rightWrist],
-      .14,
+      .12,
     ),
-    (BodyPart.leftLeg, [Joint.leftHip, Joint.leftKnee, Joint.leftAnkle], .19),
+    (BodyPart.leftLeg, [Joint.leftHip, Joint.leftKnee, Joint.leftAnkle], .17),
     (
       BodyPart.rightLeg,
       [Joint.rightHip, Joint.rightKnee, Joint.rightAnkle],
-      .19,
+      .17,
     ),
   ];
 
-  bool _onHead(double x, double y) {
-    final ears = _mid(_j(Joint.leftEar), _j(Joint.rightEar));
-    final c = ears ?? _j(Joint.nose);
-    return c != null && _far(c, (x, y)) < size * .28;
+  double _headOff(double x, double y) {
+    final c = _mid(_j(Joint.leftEar), _j(Joint.rightEar)) ?? _j(Joint.nose);
+    return c == null ? double.infinity : _far(c, (x, y)) - size * .28;
   }
 
-  bool _onTorso(double x, double y) {
+  /// The trunk is as wide as the shoulders at the top and the hips below, and
+  /// leans with the player. The neck belongs to it.
+  double _trunkOff(double x, double y) {
     final top = _shoulders;
-    if (top == null) return false;
+    if (top == null) return double.infinity;
     final bottom = _hips ?? (top.$1, top.$2 + size);
-    var half = size * .24;
+    final long = math.max(_far(top, bottom), size * .2);
+    final dx = (bottom.$1 - top.$1) / long, dy = (bottom.$2 - top.$2) / long;
+    final along = (x - top.$1) * dx + (y - top.$2) * dy;
+    final across = ((x - top.$1) * dy - (y - top.$2) * dx).abs();
     final l = _j(Joint.leftShoulder), r = _j(Joint.rightShoulder);
-    // Side on, the shoulders line up, but a body is never that thin.
-    if (l != null && r != null) half = math.max(half, _far(l, r) * .55);
-    return _near(x, y, top, bottom) < half &&
-        y > top.$2 - size * .12 &&
-        y < bottom.$2 + size * .15;
+    // Side on, the joints line up, but a body is never that thin.
+    final chest = math.max(size * .22, _apart(l, r) * .5);
+    final waist = math.max(
+      size * .2,
+      _apart(_j(Joint.leftHip), _j(Joint.rightHip)) * .5 + size * .1,
+    );
+    final t = (along / long).clamp(0.0, 1.0);
+    final side = across - (chest + (waist - chest) * t);
+    final end = math.max(-along - size * .08, along - long - size * .13);
+    final trunk = side <= 0 && end <= 0
+        ? math.max(side, end)
+        : _far((math.max(side, 0), math.max(end, 0)), (0, 0));
+    final head = _mid(_j(Joint.leftEar), _j(Joint.rightEar));
+    if (head == null) return trunk;
+    return math.min(trunk, _near(x, y, top, head) - size * .12);
   }
 
   /// Distance from a point to the line between two joints.

@@ -50,8 +50,9 @@ abstract final class Tuning {
   /// How far away an eliminated player's items can be picked up, in metres.
   static const pickupRange = 2.5;
 
-  /// A dropped connection keeps its place this long.
-  static const holdPlace = 30000;
+  /// A phone that says nothing for this long has lost its connection. Phones
+  /// answer each other every 0.7 seconds.
+  static const silence = 3000;
 
   /// Two shots fired at almost the same moment both count, even if the first
   /// one eliminated the other attacker.

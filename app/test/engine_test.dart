@@ -116,6 +116,32 @@ void main() {
     expect(a.ammo[0], gunTuning[Gun.rifle]!.magazine);
   });
 
+  test('no gun ever runs out, but each magazine needs a reload', () {
+    for (final gun in Gun.values) {
+      final other = gun == Gun.smg ? Gun.rifle : Gun.smg;
+      final e = MatchEngine(rules, const MatchSettings(minutes: 30))
+        ..add('a', 'A', 0, [gun, other])
+        ..add('b', 'B', 1, const [Gun.rifle, Gun.smg])
+        ..start(1000);
+      final t = gunTuning[gun]!, me = e.fighters['a']!;
+      var now = 1000 + rules.protection + 1000;
+      e.tick(now);
+      for (var round = 0; round < 20; round++) {
+        for (var i = 0; i < t.magazine; i++) {
+          e.handle('a', {'t': 'shot', 'at': now, 'part': null}, now);
+          now += t.shotGap;
+        }
+        expect(me.ammo.first, 0);
+        expect(me.shots, t.magazine * (round + 1));
+        e.handle('a', {'t': 'shot', 'at': now, 'part': null}, now);
+        expect(me.shots, t.magazine * (round + 1), reason: 'empty');
+        e.handle('a', const {'t': 'reload'}, now);
+        e.tick(now += t.reload);
+        expect(me.ammo.first, t.magazine);
+      }
+    }
+  });
+
   test('swapping changes the gun and its damage', () {
     final e = duel();
     e.handle('a', {'t': 'swap'}, 2000);
@@ -382,19 +408,21 @@ void main() {
   });
 
   group('a dropped connection', () {
-    test('keeps its place for 30 seconds and cannot be hit', () {
+    test('keeps its place for 10 seconds and cannot be hit', () {
       final e = duel()..disconnected('b', 2000);
       e.handle('a', shotAt(4, 5), 2500);
       expect(e.fighters['b']!.health, 100);
-      expect(e.checkOpponents(31000), isEmpty);
-      expect(e.reconnected('b', 31000), isNotNull);
+      expect(e.alone(3000), 9000);
+      expect(e.checkOpponents(11000), isEmpty);
+      expect(e.reconnected('b', 11000), isNotNull);
+      expect(e.alone(11000), isNull);
       expect(e.fighters['b']!.state, LifeState.eliminated);
     });
 
     test('is gone after that, which ends a 1v1', () {
       final e = duel()..disconnected('b', 2000);
-      expect(e.reconnected('b', 32001), isNull);
-      final out = e.checkOpponents(32001);
+      expect(e.reconnected('b', 12001), isNull);
+      final out = e.checkOpponents(12001);
       expect(to(out, 'a').of('end').single['why'], 'left');
     });
   });

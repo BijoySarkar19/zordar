@@ -97,6 +97,25 @@ void main() {
     await phone.cameraStop();
   });
 
+  test('asking for both cameras and a video always leaves a camera', () async {
+    final seen = next<PeopleSeen>(60);
+    final facts = await phone.camera(
+      const CameraPlan(
+        front: FrontCamera.both,
+        record: true,
+        hd: false,
+        width: 320,
+        model: 'auto',
+        far: true,
+      ),
+    );
+    final e = await seen;
+    expect(e.model, 'lite');
+    // ignore: avoid_print
+    print('both cameras and a video: ${facts.front && facts.record}');
+    await phone.cameraStop();
+  });
+
   testWidgets('the outfit scan opens from the lobby', (t) async {
     final rules = GameRules.parse(
       await rootBundle.loadString('assets/game_rules.json'),

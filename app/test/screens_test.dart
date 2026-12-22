@@ -12,6 +12,7 @@ import 'package:zordar/match/host_session.dart';
 import 'package:zordar/match/match_controller.dart';
 import 'package:zordar/match/match_engine.dart';
 import 'package:zordar/match/player_session.dart';
+import 'package:zordar/net/host_server.dart';
 import 'package:zordar/net/join_code.dart';
 import 'package:zordar/net/secure_link.dart';
 import 'package:zordar/rules/game_rules.dart';
@@ -43,13 +44,21 @@ class FakePhone extends Phone {
   @override
   Future<CameraFacts> camera(CameraPlan plan) async {
     plans.add(plan);
-    return facts;
+    return CameraFacts(
+      both: facts.both,
+      front: facts.front,
+      record: facts.record && plan.record,
+    );
   }
 
   @override
   Future<void> cameraStop() async => stops++;
   @override
   Future<void> recordStart({required bool mic}) async => recordings.add(true);
+  final List<Uint8List> overlays = [];
+  @override
+  Future<void> overlay(Uint8List rgba, int width, int height) async =>
+      overlays.add(rgba);
 }
 
 const sizes = {
@@ -57,6 +66,9 @@ const sizes = {
   'phone': Size(844, 390),
   'tablet': Size(1280, 800),
 };
+
+/// Any small picture will do for a face.
+final _face = File('assets/art/wordmark.png').readAsBytesSync();
 
 late FakePhone phone;
 final _shot = GlobalKey();
@@ -307,6 +319,25 @@ void main() {
     expect(phone.plans.last.front, FrontCamera.off);
     expect(c.showFaceBox, isFalse);
 
+    await t.tap(find.bySemanticsLabel('Turn the front camera on'));
+    await live(t, 200);
+    phone.say(FaceSeen(_face));
+    await t.tap(find.bySemanticsLabel('Record'));
+    await live(t, 600);
+    expect(phone.recordings, [true]);
+    expect(phone.plans.last.front, FrontCamera.both);
+    expect(phone.plans.last.record, isTrue);
+    expect(find.text('You are recording'), findsOneWidget);
+    expect(phone.overlays, isNotEmpty);
+    rohan.recording(true);
+    await live(t, 200);
+    expect(find.text('You and Rohan are recording'), findsOneWidget);
+    await shoot(t, 'match-recording');
+    rohan.recording(false);
+    await t.tap(find.bySemanticsLabel('Stop recording'));
+    await live(t, 200);
+    expect(find.textContaining('recording'), findsNothing);
+
     await t.tap(find.bySemanticsLabel('Step out'));
     await live(t, 300);
     await shoot(t, 'match-out');
@@ -323,6 +354,53 @@ void main() {
     nav.pop();
     await live(t, 900);
     await t.runAsync(() async => rohan.dispose());
+    await wait(t, 3000);
+  });
+
+  testWidgets('a guest who loses the host sees a countdown, then the scores', (
+    t,
+  ) async {
+    final game = newGame();
+    await open(t, game, sizes['phone']!);
+    late HostServer server;
+    late MatchController c;
+    final host = HostSession(
+      rules,
+      const MatchSettings(mode: GameMode.solo, minutes: 5),
+    )..run();
+    await t.runAsync(() async {
+      server = await HostServer.start(host);
+      final (a, b) = LocalLink.pair();
+      host.connect(a);
+      PlayerSession(
+        b,
+        rules,
+      ).hello(name: 'Rohan', colour: 0, kit: const [Gun.rifle, Gun.smg]);
+      c = await MatchController.asGuest(
+        game,
+        JoinCode(addresses: ['127.0.0.1'], port: server.port, key: server.key),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    });
+    final nav = t.state<NavigatorState>(find.byType(Navigator));
+    unawaited(nav.push(FadeRoute<void>((_) => MatchFlow(c))));
+    await live(t, 900);
+    expect(host.start(), isNull);
+    await live(t, 4500);
+    expect(c.session.phase, PlayerPhase.playing);
+    expect(c.endsIn, isNull);
+    await t.runAsync(() => server.stop());
+    await live(t, 1500);
+    expect(find.text('Host lost'), findsOneWidget);
+    expect(c.endsIn, inInclusiveRange(7, 10));
+    expect(find.text('${c.endsIn}'), findsOneWidget);
+    await shoot(t, 'match-host-lost');
+    await live(t, 6000);
+    expect(c.session.phase, PlayerPhase.playing);
+    await live(t, 4500);
+    expect(c.session.phase, PlayerPhase.results);
+    expect(c.session.result!.why, 'hostLeft');
+    nav.pop();
     await wait(t, 3000);
   });
 

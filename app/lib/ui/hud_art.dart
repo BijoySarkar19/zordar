@@ -615,7 +615,7 @@ class HudPainter extends CustomPainter {
     _text(
       c,
       '$ammo',
-      Offset(held ? 109 : 101, 20),
+      Offset(held ? 109 : 101, held ? 17 : 20),
       16.5,
       display: true,
       colour: ammo == 0
@@ -625,6 +625,18 @@ class HudPainter extends CustomPainter {
           : Colors.white70,
     );
     if (held) {
+      // Bullets never run out. Only the magazine has to be filled again.
+      _stroke(
+        c,
+        Path()
+          ..moveTo(124, 38)
+          ..cubicTo(119, 32, 112, 32, 112, 38)
+          ..cubicTo(112, 44, 119, 44, 124, 38)
+          ..cubicTo(129, 32, 136, 32, 136, 38)
+          ..cubicTo(136, 44, 129, 44, 124, 38),
+        2.2,
+        colour: Colors.white70,
+      );
       _stroke(
         c,
         Path()
@@ -905,7 +917,12 @@ class CrosshairPainter extends CustomPainter {
 }
 
 /// Paints items into a small picture for recordings.
-Future<ui.Image> paintHud(HudLayout layout, HudData data, Size size) {
+Future<ui.Image> paintHud(
+  HudLayout layout,
+  HudData data,
+  Size size, {
+  ui.Image? face,
+}) {
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
   const skipped = {
@@ -921,6 +938,30 @@ Future<ui.Image> paintHud(HudLayout layout, HudData data, Size size) {
       ..translate(b.left, b.top);
     HudPainter(i, data).paint(canvas, Size(b.width, b.height));
     canvas.restore();
+  }
+  if (face != null) {
+    final b = layout.box(HudItem.face, size.width, size.height);
+    final box = Rect.fromLTWH(b.left, b.top, b.width, b.height);
+    final edge = RRect.fromRectAndRadius(box, const Radius.circular(14));
+    canvas
+      ..save()
+      ..clipRRect(edge);
+    paintImage(
+      canvas: canvas,
+      rect: box,
+      image: face,
+      fit: BoxFit.cover,
+      filterQuality: FilterQuality.medium,
+    );
+    canvas
+      ..restore()
+      ..drawRRect(
+        edge,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..color = Colors.white,
+      );
   }
   canvas.translate(size.width / 2, size.height / 2);
   const CrosshairPainter(

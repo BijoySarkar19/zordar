@@ -635,7 +635,7 @@ class MatchEngine {
   /// Returns null when the place is gone.
   List<Out>? reconnected(String id, int now) {
     final f = fighters[id];
-    if (f == null || over || now - f.lostAt > Tuning.holdPlace) return null;
+    if (f == null || over || now - f.lostAt > rules.connectionLost) return null;
     f.connected = true;
     if (f.state != LifeState.steppedOut) {
       f
@@ -654,12 +654,30 @@ class MatchEngine {
     ];
   }
 
+  /// Milliseconds until the match ends because everyone else lost their
+  /// connection, or null while there is somebody to play against.
+  int? alone(int now) {
+    if (over || startAt == 0) return null;
+    final here = {
+      for (final f in fighters.values)
+        if (f.connected) f.team,
+    };
+    if (here.length > 1) return null;
+    var last = 0;
+    for (final f in fighters.values) {
+      if (!f.connected && !here.contains(f.team)) {
+        last = math.max(last, f.lostAt);
+      }
+    }
+    return math.max(0, last + rules.connectionLost - now);
+  }
+
   /// Ends the match when nobody is left to play against.
   List<Out> checkOpponents(int now) {
     if (over || startAt == 0) return const [];
     final teams = {
       for (final f in fighters.values)
-        if (f.connected || now - f.lostAt <= Tuning.holdPlace) f.team,
+        if (f.connected || now - f.lostAt <= rules.connectionLost) f.team,
     };
     return teams.length < 2 ? _finish('left') : const [];
   }

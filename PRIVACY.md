@@ -29,7 +29,7 @@ The outfit scan looks at clothing colours. It is not used to recognise faces or 
 
 ## Recordings
 
-If you press record, the app saves a video to your gallery. It may show other people. Everyone in the match sees a sign while someone is recording. A player's face reaction is included only if that player allows it.
+If you press record, the app saves a video to your gallery. It may show other people. Everyone in the match sees a sign while someone is recording. Your own front camera is in your video only if you turned it on. Other players' face reactions are never recorded.
 
 Once a video is in your gallery, you control it. Ask people before you share a video that shows them.
 

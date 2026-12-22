@@ -61,7 +61,10 @@ data class CameraPlan(
     val front: String,
     val record: Boolean,
     val hd: Boolean,
+    /** "lite", "full", or "auto" to let the phone's own speed decide. */
     val model: String,
+    /** Looks at the middle twice, for people far away. */
+    val far: Boolean,
     val width: Int,
     val people: Int,
     /** Shortest time between two detections, in milliseconds. */
@@ -74,6 +77,7 @@ data class CameraPlan(
             record = m["record"] == true,
             hd = m["hd"] == true,
             model = m["model"] as String,
+            far = m["far"] == true,
             width = m["width"] as Int,
             people = m["people"] as Int,
             gap = m["gap"] as Int,
@@ -98,6 +102,7 @@ class CameraEngine(
     private var provider: ProcessCameraProvider? = null
     private var plan: CameraPlan? = null
     private var finder: PoseFinder? = null
+    private var closeFinder: PoseFinder? = null
     private var finderKey = ""
     private var video: VideoCapture<Recorder>? = null
     private var effect: OverlayEffect? = null
@@ -139,39 +144,94 @@ class CameraEngine(
         val pair = frontAndBack(p)
         var facts: Map<String, Any?> = emptyMap()
 
-        val group = UseCaseGroup.Builder()
-        if (wanted.back != "none") {
-            group.addUseCase(preview4by3())
-            group.addUseCase(analysis(wanted.width).apply {
-                val run = if (wanted.back == "qr") ::readCode else ::findPeople
-                setAnalyzer(detecting) { image -> guarded(image, run) }
-            })
+        var both = wanted.front == "both" && pair != null && wanted.back != "none"
+        if (both && wanted.record) {
+            // Few phones can film with both. Without it, the video matters more.
+            both = !cannotFilmBoth && try {
+                facts = bindBoth(p, pair!!, wanted, film = true)
+                true
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "cannot film with both cameras", e)
+                forget(p)
+                false
+            }
+        } else if (both) {
+            facts = bindBoth(p, pair!!, wanted, film = false)
         }
-
-        val both = wanted.front == "both" && pair != null && wanted.back != "none" && !wanted.record
-        if (both) {
-            val face = UseCaseGroup.Builder().addUseCase(faceAnalysis()).build()
-            val cameras = p.bindToLifecycle(
-                listOf(
-                    SingleCameraConfig(pair!!.second.cameraSelector, group.build(), owner),
-                    SingleCameraConfig(pair.first.cameraSelector, face, owner),
-                ),
-            )
-            cameras.cameras.firstOrNull { it.cameraInfo.lensFacing == CameraSelector.LENS_FACING_BACK }
-                ?.let {
-                    backCamera = it
-                    facts = lens(it.cameraInfo)
-                }
-        } else if (wanted.front == "only") {
-            p.bindToLifecycle(owner, CameraSelector.DEFAULT_FRONT_CAMERA, faceAnalysis())
-        } else if (wanted.back != "none") {
-            facts = lens(bindBack(p, group, wanted))
+        if (!both) {
+            if (wanted.front == "only") {
+                p.bindToLifecycle(owner, CameraSelector.DEFAULT_FRONT_CAMERA, faceAnalysis())
+            } else if (wanted.back != "none") {
+                facts = lens(bindBack(p, seeing(wanted), wanted))
+            }
         }
         return facts + mapOf(
             "both" to (pair != null),
             "front" to (both || wanted.front == "only"),
             "record" to (video != null),
         )
+    }
+
+    /** The picture on the screen, and the search for people or codes. */
+    private fun seeing(wanted: CameraPlan) = UseCaseGroup.Builder()
+        .addUseCase(preview4by3())
+        .addUseCase(analysis(wanted.width).apply {
+            val run = if (wanted.back == "qr") ::readCode else ::findPeople
+            setAnalyzer(detecting) { image -> guarded(image, run) }
+        })
+
+    private fun forget(p: ProcessCameraProvider) {
+        p.unbindAll()
+        effect?.close()
+        effect = null
+        video = null
+        backCamera = null
+    }
+
+    /** Found out only after both cameras had started. */
+    private var cannotFilmBoth = false
+
+    private fun bindBoth(
+        p: ProcessCameraProvider, pair: Pair<CameraInfo, CameraInfo>, wanted: CameraPlan, film: Boolean,
+    ): Map<String, Any?> {
+        val back = seeing(wanted)
+        if (film) {
+            // Two cameras leave less room, so this video is at most 720p.
+            val recorder = Recorder.Builder()
+                .setQualitySelector(QualitySelector.from(Quality.HD, FallbackStrategy.lowerQualityOrHigherThan(Quality.SD)))
+                .setTargetVideoEncodingBitRate(4_500_000)
+                .build()
+            val capture = VideoCapture.withOutput(recorder)
+            val drawing = overlayEffect()
+            effect = drawing
+            back.addUseCase(capture).addEffect(drawing)
+            video = capture
+        }
+        val face = UseCaseGroup.Builder().addUseCase(faceAnalysis()).build()
+        val cameras = p.bindToLifecycle(
+            listOf(
+                SingleCameraConfig(pair.second.cameraSelector, back.build(), owner),
+                SingleCameraConfig(pair.first.cameraSelector, face, owner),
+            ),
+        )
+        val camera = cameras.cameras.first { it.cameraInfo.lensFacing == CameraSelector.LENS_FACING_BACK }
+        backCamera = camera
+        if (film) watch(cameras.cameras)
+        return lens(camera.cameraInfo)
+    }
+
+    /** Some phones agree at first and fail when the cameras start. */
+    private fun watch(cameras: List<androidx.camera.core.Camera>) {
+        val mine = plan
+        for (c in cameras) c.cameraInfo.cameraState.observe(owner) { state ->
+            val error = state.error ?: return@observe
+            if (plan !== mine || cannotFilmBoth) return@observe
+            Log.w(TAG, "both cameras failed, code ${error.code}", error.cause)
+            if (error.code == androidx.camera.core.CameraState.ERROR_STREAM_CONFIG) {
+                cannotFilmBoth = true
+                emit(mapOf("t" to "bothFailed"))
+            }
+        }
     }
 
     /** Tries with recording first. Some phones cannot run all three uses at once. */
@@ -305,17 +365,19 @@ class CameraEngine(
         val began = SystemClock.elapsedRealtime()
         if (began - lastFound < wanted.gap) return
         lastFound = began
-        val key = "${wanted.model} ${wanted.people}"
+        val model = if (wanted.model == "auto") paced else wanted.model
+        val key = "$model ${wanted.people}"
         if (finderKey != key) {
-            finder?.close()
-            finder = PoseFinder(activity, wanted.model, wanted.people)
+            closeFinders()
+            finder = PoseFinder(activity, model, wanted.people)
             finderKey = key
         }
         val taken = image.imageInfo.timestamp + clockShift
         val aim = sensors.at(taken)
         val picture = image.toBitmap()
-        val people = finder!!.find(picture, taken / 1_000_000)
+        val people = find(picture, taken / 1_000_000, model, wanted.far)
         val done = SystemClock.elapsedRealtime()
+        if (wanted.model == "auto") pace((done - began).toInt())
         emit(
             mapOf(
                 "t" to "people",
@@ -325,11 +387,85 @@ class CameraEngine(
                 "yaw" to aim?.first,
                 "pitch" to aim?.second,
                 "light" to brightness(picture),
+                "model" to model,
                 "aspect" to picture.width.toDouble() / picture.height,
                 "took" to (done - began).toInt(),
                 "age" to ((SystemClock.elapsedRealtimeNanos() - taken) / 1_000_000).toInt(),
             ),
         )
+    }
+
+    /**
+     * The detector shrinks every picture to 224 points, so somebody across a
+     * room is only a few points high. When nobody large is near the crosshair,
+     * the middle of the picture is searched again at twice the size.
+     */
+    private fun find(picture: Bitmap, millis: Long, model: String, far: Boolean): List<FloatArray> {
+        val wide = finder!!.find(picture, millis)
+        if (!far || wide.any { trunk(it) > .17f && mid(it, 5, 12).first in 0.25f..0.75f }) return wide
+        val eye = closeFinder ?: PoseFinder(activity, model, 2, still = true).also { closeFinder = it }
+        val middle = Bitmap.createBitmap(picture, picture.width / 4, picture.height / 4, picture.width / 2, picture.height / 2)
+        val close = eye.find(middle, millis)
+            // Only people whose whole trunk is in the smaller picture are sure.
+            .filter(::whole)
+            .onEach { k ->
+                for (i in 0 until k.size / 3) {
+                    k[i * 3] = .25f + k[i * 3] / 2
+                    k[i * 3 + 1] = .25f + k[i * 3 + 1] / 2
+                }
+            }
+        // The closer look is more exact, so it replaces the same people.
+        return close + wide.filter { w -> close.none { same(it, w) } }
+    }
+
+    private fun mid(k: FloatArray, a: Int, b: Int) =
+        (k[a * 3] + k[b * 3]) / 2 to (k[a * 3 + 1] + k[b * 3 + 1]) / 2
+
+    /** Shoulders to hips, as a share of the picture's height. */
+    private fun trunk(k: FloatArray): Float {
+        val top = mid(k, 5, 6)
+        val bottom = mid(k, 11, 12)
+        return Math.hypot((top.first - bottom.first) * 4.0 / 3, (top.second - bottom.second).toDouble()).toFloat()
+    }
+
+    /** Whether the shoulders and hips are all in the picture. */
+    private fun whole(k: FloatArray) =
+        intArrayOf(5, 6, 11, 12).all { k[it * 3] in 0f..1f && k[it * 3 + 1] in 0f..1f }
+
+    private fun same(a: FloatArray, b: FloatArray): Boolean {
+        val p = mid(a, 5, 12)
+        val q = mid(b, 5, 12)
+        val apart = Math.hypot((p.first - q.first) * 4.0 / 3, (p.second - q.second).toDouble())
+        return apart < maxOf(trunk(a), trunk(b)) * .8
+    }
+
+    /** The model that "auto" uses now, and how it has been doing. */
+    private var paced = "lite"
+    private val times = ArrayList<Int>()
+    private var settled = false
+
+    /** Moves up to the full model on a fast phone, and back if it was too much. */
+    private fun pace(took: Int) {
+        if (settled && paced == "lite") return
+        // The first pictures include loading the model.
+        times += took
+        if (times.size < 40) return
+        val middle = times.drop(10).sorted()[15]
+        times.clear()
+        if (paced == "lite") {
+            if (middle < 45) paced = "full" else settled = true
+        } else if (middle > 90) {
+            paced = "lite"
+            settled = true
+        }
+    }
+
+    private fun closeFinders() {
+        finder?.close()
+        finder = null
+        closeFinder?.close()
+        closeFinder = null
+        finderKey = ""
     }
 
     // Reading a code
@@ -458,11 +594,7 @@ class CameraEngine(
         plan = null
         overlay = null
         // The model uses a lot of memory, so it is not kept outside a match.
-        if (!detecting.isShutdown) detecting.execute {
-            finder?.close()
-            finder = null
-            finderKey = ""
-        }
+        if (!detecting.isShutdown) detecting.execute { closeFinders() }
     }
 
     fun close() {

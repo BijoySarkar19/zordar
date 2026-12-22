@@ -72,6 +72,7 @@ class GameRules {
       health = json['health'] as int,
       respawnWait = _seconds(json['respawn']['waitSeconds']),
       protection = _seconds(json['respawn']['protectionSeconds']),
+      connectionLost = _seconds(json['connectionLost']['endSeconds']),
       damage = {
         for (final g in Gun.values)
           g: {
@@ -116,6 +117,10 @@ class GameRules {
 
   /// Times are in milliseconds.
   final int respawnWait, protection, grenadeCountdown, healTime;
+
+  /// How long the match waits for a lost connection before it ends, or before
+  /// a player's place is given up.
+  final int connectionLost;
   final Map<Gun, Map<HitArea, int>> damage;
   final int startGrenades, startHeals, maxGrenades, maxHeals;
   final double innerRadius, outerRadius;

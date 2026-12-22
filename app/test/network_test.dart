@@ -325,6 +325,53 @@ void main() {
     await s.close();
   });
 
+  test('a host that falls silent is noticed, and shots stop', () async {
+    final s = Sim(const MatchSettings());
+    await s.join('Asha');
+    final b = await s.join('Dev');
+    s.host.start();
+    await s.pass(4000);
+    b.checkHost();
+    expect(b.lost, isFalse);
+    // The connection stays open, but nothing comes any more.
+    for (var i = 0; i < 5; i++) {
+      s.time += 700;
+      b.checkHost();
+    }
+    expect(b.lost, isTrue);
+    expect(b.endsIn, rules.connectionLost);
+    expect(b.canFire, isFalse);
+    s.time += 4000;
+    expect(b.endsIn, rules.connectionLost - 4000);
+    await s.close();
+  });
+
+  test('a phone that was asleep does not blame the host', () async {
+    final s = Sim(const MatchSettings());
+    await s.join('Asha');
+    final b = await s.join('Dev');
+    s.host.start();
+    await s.pass(4000);
+    s.time += 60000;
+    b.checkHost();
+    expect(b.lost, isFalse);
+    await s.close();
+  });
+
+  test('a shot at nobody is answered on a guest too', () async {
+    final s = Sim(const MatchSettings());
+    await s.join('Asha');
+    final b = await s.join('Dev');
+    s.host.start();
+    await s.pass(8000);
+    final heard = <Object?>[];
+    b.events.listen((m) => heard.add(m['why']));
+    expect(b.fire(), isTrue);
+    await s.pump();
+    expect(heard, contains('nobody'));
+    await s.close();
+  });
+
   test('a face reaches only the attacker, and only if both share', () async {
     final s = Sim(const MatchSettings());
     final a = await s.join('A'), b = await s.join('B'), c = await s.join('C');

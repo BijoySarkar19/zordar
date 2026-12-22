@@ -8,12 +8,12 @@ import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
 
 /** Finds people and their joints, entirely on this phone. */
-class PoseFinder(context: Context, model: String, people: Int) {
+class PoseFinder(context: Context, model: String, people: Int, private val still: Boolean = false) {
     private val finder: PoseLandmarker = PoseLandmarker.createFromOptions(
         context,
         PoseLandmarker.PoseLandmarkerOptions.builder()
             .setBaseOptions(BaseOptions.builder().setModelAssetPath("pose_landmarker_$model.task").build())
-            .setRunningMode(RunningMode.VIDEO)
+            .setRunningMode(if (still) RunningMode.IMAGE else RunningMode.VIDEO)
             .setNumPoses(people)
             .setMinPoseDetectionConfidence(.4f)
             .setMinPosePresenceConfidence(.4f)
@@ -25,7 +25,8 @@ class PoseFinder(context: Context, model: String, people: Int) {
     /** One array for each person: x, y and score for each of 17 points. */
     fun find(image: Bitmap, millis: Long): List<FloatArray> {
         last = maxOf(last + 1, millis)
-        val result = finder.detectForVideo(BitmapImageBuilder(image).build(), last)
+        val picture = BitmapImageBuilder(image).build()
+        val result = if (still) finder.detect(picture) else finder.detectForVideo(picture, last)
         return result.landmarks().map { points ->
             FloatArray(POINTS.size * 3).also { out ->
                 POINTS.forEachIndexed { i, p ->

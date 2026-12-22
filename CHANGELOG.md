@@ -27,9 +27,23 @@ Important changes to ZORDAR are listed here, newest first.
 
 - A 12-letter code in the lobby, for phones that cannot scan
 - A question before Back closes the game or leaves a lobby or match
+- The front camera in recorded videos, on phones that can film with both cameras
+- A 10-second countdown when the host or the connection is lost, after which the match ends
+- The name of the body part under the crosshair
+- How far each miss was off, in the hit test log
 - **Back to home** and a round button to the top on the website's pages, and a scroll bar in ZORDAR's colours
 
+### Changed
+
+- Aiming finds players further away, follows them as they move, and tells head, body, arms and legs apart by their real shape
+- Fast phones use the larger detection model by themselves
+- The gun shows that ammunition never runs out. Reloading is still needed
+- The website offers the download on the home page, and the file check is now one optional question
+
 ### Fixed
+
+- The player who records now sees the recording sign too
+- A phone whose Wi-Fi went off could seem connected for minutes, and shots got no answer
 
 - The app closed when it started looking for people, in the outfit scan and at the start of a match. Only the released build did this
 - A new test app could not be installed over an older one

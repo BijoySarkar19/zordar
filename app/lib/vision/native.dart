@@ -76,6 +76,7 @@ class CameraPlan {
     this.record = false,
     this.hd = true,
     this.model = 'lite',
+    this.far = false,
     this.width = 480,
     this.people = 4,
     this.gap = 70,
@@ -83,7 +84,12 @@ class CameraPlan {
   final BackCamera back;
   final FrontCamera front;
   final bool record, hd;
+
+  /// "auto" starts with the small model and moves up if the phone is fast.
   final String model;
+
+  /// Looks at the middle of the picture a second time, for people far away.
+  final bool far;
   final int width, people, gap;
 
   Map<String, Object> toMap() => {
@@ -92,6 +98,7 @@ class CameraPlan {
     'record': record,
     'hd': hd,
     'model': model,
+    'far': far,
     'width': width,
     'people': people,
     'gap': gap,
@@ -104,7 +111,13 @@ sealed class PhoneEvent {
 
 /// Everyone the back camera sees.
 class PeopleSeen extends PhoneEvent {
-  const PeopleSeen(this.frame, {this.took = 0, this.age = 0, this.light = 1});
+  const PeopleSeen(
+    this.frame, {
+    this.took = 0,
+    this.age = 0,
+    this.light = 1,
+    this.model,
+  });
   final Frame frame;
 
   /// Milliseconds spent detecting, and since the picture was taken.
@@ -112,6 +125,7 @@ class PeopleSeen extends PhoneEvent {
 
   /// How bright the room looks, from 0 to 1.
   final double light;
+  final String? model;
 }
 
 /// This phone cannot look for people. Only a new build of the app can fix it.
@@ -119,6 +133,11 @@ class CameraBroke extends PhoneEvent {
   const CameraBroke();
   static const text =
       'This phone could not start finding people. Please report it on GitHub.';
+}
+
+/// The phone agreed to film with both cameras, and then could not do it.
+class BothFailed extends PhoneEvent {
+  const BothFailed();
 }
 
 class CodeSeen extends PhoneEvent {
@@ -231,8 +250,10 @@ class NativePhone extends Phone {
       took: e['took']! as int,
       age: e['age']! as int,
       light: _d(e['light']),
+      model: e['model'] as String?,
     ),
     'broken' => const CameraBroke(),
+    'bothFailed' => const BothFailed(),
     'code' => CodeSeen(e['text']! as String),
     'face' => FaceSeen(e['jpeg']! as Uint8List),
     'aim' => AimMoved(_d(e['yaw']), _d(e['pitch']), _d(e['heading'])),

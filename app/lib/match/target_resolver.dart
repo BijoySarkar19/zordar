@@ -71,8 +71,9 @@ abstract final class TargetResolver {
   static const minScore = .5;
   static const minLead = .06;
 
-  /// With one possible player, only clearly different clothes rule them out.
-  static const minAloneOutfit = .25;
+  /// With one possible player, only completely different clothes rule them
+  /// out. The same clothes can look quite different under another light.
+  static const minAloneOutfit = .12;
 
   static Match? resolve(Sighting seen, Iterable<Candidate> candidates) {
     final scored = [for (final c in candidates) (c, score(seen, c))]

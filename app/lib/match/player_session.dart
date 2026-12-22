@@ -170,7 +170,11 @@ class PlayerSession extends ChangeNotifier {
       'token': token,
     });
     _pings?.cancel();
-    _pings = Timer.periodic(const Duration(milliseconds: 700), (_) => ping());
+    _pings = Timer.periodic(const Duration(milliseconds: 700), (_) {
+      checkHost();
+      ping();
+    });
+    _heard = _looked = _clock();
     ping();
   }
 
@@ -195,11 +199,28 @@ class PlayerSession extends ChangeNotifier {
     hello(name: _name, colour: _colour, kit: _kit);
   }
 
+  int _heard = 0, _looked = 0;
+
+  /// The host's phone can vanish without closing the connection, for example
+  /// when its Wi-Fi is turned off. Then nothing at all arrives.
+  void checkHost() {
+    final t = _clock();
+    // If this phone itself was asleep, the host was not silent.
+    if (t - _looked > 2000) _heard = t;
+    _looked = t;
+    if (phase != PlayerPhase.playing || lost) return;
+    if (t - _heard <= Tuning.silence) return;
+    _sub.cancel();
+    _link.close();
+    _onClosed();
+  }
+
   void ping() => _send({'t': 'ping', 'c': _clock()});
 
   void _send(Json m) => _link.send(m);
 
   void _on(Json m) {
+    _heard = _clock();
     switch (m['t']) {
       case 'welcome':
         id = m['id'] as String;
@@ -210,6 +231,12 @@ class PlayerSession extends ChangeNotifier {
         }
       case 'refuse':
         refused = m['why'] as String;
+        if (phase == PlayerPhase.playing) {
+          // Back too late: the place is gone, but the scores are still here.
+          lost = true;
+          giveUp();
+          return;
+        }
         phase = PlayerPhase.closed;
       case 'pong':
         _onPong(m);
@@ -322,7 +349,8 @@ class PlayerSession extends ChangeNotifier {
 
   void _onClosed() {
     _pings?.cancel();
-    if (phase == PlayerPhase.closed) return;
+    if (phase == PlayerPhase.closed || lost) return;
+    lostAt = _clock();
     // If the host leaves during a match, the last scores become the result.
     // Until then the caller may try to connect again.
     lost = true;
@@ -331,6 +359,10 @@ class PlayerSession extends ChangeNotifier {
   }
 
   bool lost = false;
+  int lostAt = 0;
+
+  /// Milliseconds until this match ends without its host.
+  int get endsIn => lostAt + rules.connectionLost - _clock();
 
   void giveUp() {
     if (phase == PlayerPhase.playing) {
