@@ -6,6 +6,7 @@
 -dontwarn javax.lang.model.**
 -dontwarn autovalue.shaded.**
 
-# MediaPipe's logger finds its parts by name when it starts. Without these names
-# the released app closed as soon as it looked for people.
+# MediaPipe's logger looks for its own name among the running methods, and stops
+# with an error if it is not there. Without this rule the released app closed as
+# soon as it looked for people.
 -keep class com.google.common.flogger.** { *; }

@@ -25,7 +25,7 @@ Future<bool> ask(
         reverseTransitionDuration: Duration(
           milliseconds: Game.of(context).calm ? 0 : 180,
         ),
-        pageBuilder: (_, _, _) => _Ask(title, text, yes, seeThrough ? .5 : 1),
+        pageBuilder: (_, _, _) => _Ask(title, text, yes, seeThrough ? .72 : 1),
         transitionsBuilder: (_, a, _, child) => FadeTransition(
           opacity: a,
           child: ScaleTransition(
