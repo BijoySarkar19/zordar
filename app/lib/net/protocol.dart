@@ -83,6 +83,7 @@ final Map<String, Map<String, _Check>> _fromHost = {
     'minutes': _int(1, 60),
     'opponents': _bool,
     'limit': _orNull(_int(1, 1000)),
+    'open': _bool,
     'players': _players,
     'problem': _orNull(_text(80)),
   },

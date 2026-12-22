@@ -77,6 +77,7 @@ class Store extends ChangeNotifier {
   bool volumeFires = false;
   bool micInVideos = false;
   bool fullModel = false;
+  bool leftHanded = false;
   int practiceBest = 0;
   List<PastMatch> matches = [];
 
@@ -112,6 +113,7 @@ class Store extends ChangeNotifier {
     volumeFires = j['volumeFires'] == true;
     micInVideos = j['micInVideos'] == true;
     fullModel = j['fullModel'] == true;
+    leftHanded = j['leftHanded'] == true;
     practiceBest = j['practiceBest'] as int? ?? 0;
     final saved = j['layouts'] as List? ?? const [];
     layouts = [
@@ -140,6 +142,7 @@ class Store extends ChangeNotifier {
     'volumeFires': volumeFires,
     'micInVideos': micInVideos,
     'fullModel': fullModel,
+    'leftHanded': leftHanded,
     'practiceBest': practiceBest,
     'layouts': [for (final l in layouts) l.toJson()],
     'layout': layout,
@@ -169,6 +172,14 @@ class Store extends ChangeNotifier {
 
   void addMatch(PastMatch m) =>
       change(() => matches = [m, ...matches.take(49)]);
+
+  /// Swaps the two sides of every layout.
+  void swapHands() {
+    leftHanded = !leftHanded;
+    for (final l in layouts) {
+      l.mirror();
+    }
+  }
 
   /// Chooses a second gun by tapping: the newest choice goes in the hand.
   void pickGun(Gun g) =>

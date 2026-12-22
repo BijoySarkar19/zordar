@@ -22,6 +22,12 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>You aim with the back camera, and scan a code to join a match. Pictures stay on this phone.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>ZORDAR connects straight to the other phones in your match. It does not use the internet.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Shows players on the map in an outdoor match. It is sent only to the host's phone and is deleted after the match.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

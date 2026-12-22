@@ -216,6 +216,10 @@ class PlayerSession extends ChangeNotifier {
       case 'lobby':
         settings = MatchSettings.fromJson(m);
         problem = m['problem'] as String?;
+        // The host chose to play again.
+        if (phase == PlayerPhase.results && m['open'] == true) {
+          phase = PlayerPhase.lobby;
+        }
         players = [
           for (final p in m['players'] as List) LobbyPlayer(p as Json),
         ];

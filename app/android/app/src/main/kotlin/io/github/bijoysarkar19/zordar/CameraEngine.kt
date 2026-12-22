@@ -103,6 +103,8 @@ class CameraEngine(
     private var effect: OverlayEffect? = null
     private var recording: Recording? = null
 
+    private var backCamera: androidx.camera.core.Camera? = null
+
     @Volatile private var overlay: Bitmap? = null
     @Volatile private var clockShift = 0L
 
@@ -128,6 +130,7 @@ class CameraEngine(
     private fun bind(p: ProcessCameraProvider, wanted: CameraPlan): Map<String, Any?> {
         if (recording != null && plan != null && !wanted.record) stopRecording()
         p.unbindAll()
+        backCamera = null
         effect?.close()
         effect = null
         video = null
@@ -154,7 +157,10 @@ class CameraEngine(
                 ),
             )
             cameras.cameras.firstOrNull { it.cameraInfo.lensFacing == CameraSelector.LENS_FACING_BACK }
-                ?.let { facts = lens(it.cameraInfo) }
+                ?.let {
+                    backCamera = it
+                    facts = lens(it.cameraInfo)
+                }
         } else if (wanted.front == "only") {
             p.bindToLifecycle(owner, CameraSelector.DEFAULT_FRONT_CAMERA, faceAnalysis())
         } else if (wanted.back != "none") {
@@ -182,6 +188,7 @@ class CameraEngine(
                 val camera = p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, all)
                 video = capture
                 effect = drawing
+                backCamera = camera
                 return camera.cameraInfo
             } catch (e: IllegalArgumentException) {
                 Log.w(TAG, "no recording on this phone", e)
@@ -190,9 +197,28 @@ class CameraEngine(
             val plain = UseCaseGroup.Builder().addUseCase(preview4by3()).addUseCase(
                 analysis(wanted.width).apply { setAnalyzer(detecting) { image -> guarded(image, ::findPeople) } },
             )
-            return p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, plain.build()).cameraInfo
+            return p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, plain.build()).also { backCamera = it }.cameraInfo
         }
-        return p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, group.build()).cameraInfo
+        return p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, group.build()).also { backCamera = it }.cameraInfo
+    }
+
+    /** Returns the zoom the phone really used. */
+    fun zoom(times: Float): Double {
+        val camera = backCamera ?: return 1.0
+        val most = camera.cameraInfo.zoomState.value?.maxZoomRatio ?: 1f
+        val used = times.coerceIn(1f, maxOf(1f, most))
+        camera.cameraControl.setZoomRatio(used)
+        return used.toDouble()
+    }
+
+    /** How bright the room looks, from 0 to 1. */
+    private fun brightness(b: Bitmap): Double {
+        var sum = 0L
+        for (row in 1..8) for (column in 1..8) {
+            val c = b.getPixel(b.width * column / 9, b.height * row / 9)
+            sum += (c shr 16 and 255) * 3 + (c shr 8 and 255) * 6 + (c and 255)
+        }
+        return sum / (64 * 2550.0)
     }
 
     private fun frontAndBack(p: ProcessCameraProvider): Pair<CameraInfo, CameraInfo>? {
@@ -289,6 +315,7 @@ class CameraEngine(
                 },
                 "yaw" to aim?.first,
                 "pitch" to aim?.second,
+                "light" to brightness(picture),
                 "aspect" to picture.width.toDouble() / picture.height,
                 "took" to (done - began).toInt(),
                 "age" to ((SystemClock.elapsedRealtimeNanos() - taken) / 1_000_000).toInt(),

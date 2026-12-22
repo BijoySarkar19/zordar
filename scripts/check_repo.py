@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_BYTES = 2 * 1024 * 1024
-SKIP = {".git", "build", ".dart_tool", "node_modules"}
+SKIP = {".git", ".gradle", "build", ".dart_tool", "node_modules", "Pods"}
 LINK = re.compile(r"\]\(([^)\s]+)\)|(?:src|href)=\"([^\"]+)\"")
 EXTERNAL = ("http://", "https://", "mailto:", "#")
 

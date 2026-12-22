@@ -40,6 +40,20 @@ class MatchSettings {
   final bool showOpponents;
   final int? scoreLimit;
 
+  MatchSettings copy({
+    GameMode? mode,
+    Arena? arena,
+    int? minutes,
+    bool? showOpponents,
+    int? Function()? scoreLimit,
+  }) => MatchSettings(
+    mode: mode ?? this.mode,
+    arena: arena ?? this.arena,
+    minutes: minutes ?? this.minutes,
+    showOpponents: showOpponents ?? this.showOpponents,
+    scoreLimit: scoreLimit == null ? this.scoreLimit : scoreLimit(),
+  );
+
   Json toJson() => {
     'mode': mode.name,
     'arena': arena.name,

@@ -113,6 +113,7 @@ class Bridge(
                 camera.stop()
                 result.success(null)
             }
+            "zoom" -> result.success(camera.zoom((call.arguments as Double).toFloat()))
             "overlay" -> {
                 camera.overlay(call.argument("rgba")!!, call.argument("width")!!, call.argument("height")!!)
                 result.success(null)

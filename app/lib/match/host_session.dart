@@ -290,6 +290,7 @@ class HostSession {
     _all({
       't': 'lobby',
       ...settings.toJson(),
+      'open': phase == HostPhase.lobby,
       'problem': problem,
       'players': [
         for (final s in seats.values)

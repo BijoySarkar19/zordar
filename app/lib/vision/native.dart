@@ -1,4 +1,3 @@
-
 import 'package:flutter/services.dart';
 
 import 'aim.dart';
@@ -12,6 +11,7 @@ class PhoneInfo {
     this.system = '',
     this.calm = false,
     this.recording = false,
+    this.volumeButton = true,
     this.models = const ['lite'],
   });
   final String folder, model, system;
@@ -23,13 +23,29 @@ class PhoneInfo {
   /// The phone asks for less movement.
   final bool calm;
   final bool recording;
+
+  /// Whether a volume button may fire. Apple does not allow it.
+  final bool volumeButton;
   final List<String> models;
 }
 
 class PhoneStats {
-  const PhoneStats({this.memory = 0, this.free = 0, this.heat = 0});
+  const PhoneStats({
+    this.memory = 0,
+    this.free = 0,
+    this.heat,
+    this.hot = false,
+  });
   final int memory, free;
-  final double heat;
+
+  /// Battery temperature in degrees Celsius. iPhones do not share theirs.
+  final double? heat;
+
+  /// Warm enough to ask the player to rest the phone.
+  final bool hot;
+
+  String get heatText =>
+      heat == null ? 'not shared' : '${heat!.toStringAsFixed(1)} °C';
 }
 
 class CameraFacts {
@@ -88,11 +104,14 @@ sealed class PhoneEvent {
 
 /// Everyone the back camera sees.
 class PeopleSeen extends PhoneEvent {
-  const PeopleSeen(this.frame, {this.took = 0, this.age = 0});
+  const PeopleSeen(this.frame, {this.took = 0, this.age = 0, this.light = 1});
   final Frame frame;
 
   /// Milliseconds spent detecting, and since the picture was taken.
   final int took, age;
+
+  /// How bright the room looks, from 0 to 1.
+  final double light;
 }
 
 class CodeSeen extends PhoneEvent {
@@ -159,6 +178,9 @@ class Phone {
   Future<void> openSettings() async {}
   Future<CameraFacts> camera(CameraPlan plan) async => const CameraFacts();
   Future<void> cameraStop() async {}
+
+  /// Returns the zoom the phone really used.
+  Future<double> zoom(double times) async => times;
   Future<void> sensors({required bool on, bool gps = false}) async {}
   Future<void> sound(String id, double volume, double rate) async {}
   Future<void> vibrate(int ms) async {}
@@ -201,6 +223,7 @@ class NativePhone extends Phone {
       ),
       took: e['took']! as int,
       age: e['age']! as int,
+      light: _d(e['light']),
     ),
     'code' => CodeSeen(e['text']! as String),
     'face' => FaceSeen(e['jpeg']! as Uint8List),
@@ -231,6 +254,7 @@ class NativePhone extends Phone {
       system: m['system']! as String,
       calm: m['calm']! as bool,
       recording: m['recording']! as bool,
+      volumeButton: m['volumeButton'] as bool? ?? true,
       models: (m['models']! as List).cast<String>(),
     );
   }
@@ -238,10 +262,12 @@ class NativePhone extends Phone {
   @override
   Future<PhoneStats> stats() async {
     final m = await _map('stats');
+    final heat = (m['heat'] as num?)?.toDouble();
     return PhoneStats(
       memory: (m['memory']! as num).toInt(),
       free: (m['free']! as num).toInt(),
-      heat: _d(m['heat']),
+      heat: heat,
+      hot: m['hot'] as bool? ?? (heat ?? 0) >= 44,
     );
   }
 
@@ -263,6 +289,9 @@ class NativePhone extends Phone {
     );
   }
 
+  @override
+  Future<double> zoom(double times) async =>
+      await _calls.invokeMethod<double>('zoom', times) ?? 1;
   @override
   Future<void> cameraStop() => _do('cameraStop');
   @override
