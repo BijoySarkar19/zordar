@@ -27,7 +27,7 @@ Important changes to ZORDAR are listed here, newest first.
 
 - A 12-letter code in the lobby, for phones that cannot scan
 - A question before Back closes the game or leaves a lobby or match
-- **Back to home** and a round button to the top on the website's pages
+- **Back to home** and a round button to the top on the website's pages, and a scroll bar in ZORDAR's colours
 
 ### Fixed
 
