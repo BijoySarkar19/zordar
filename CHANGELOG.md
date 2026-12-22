@@ -20,6 +20,7 @@ Important changes to ZORDAR are listed here, newest first.
 - 29 original sounds, made by a program in this repository
 - An iPhone and iPad version of the camera, sensors and sound code. It cannot record yet
 - The download page
+- A Docker image and Kubernetes file for running both websites
 - A workflow that signs a release and leaves it as a draft
 - Guides for releasing and for testing on real phones
 

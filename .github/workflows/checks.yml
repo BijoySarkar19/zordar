@@ -15,3 +15,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python3 scripts/check_repo.py
+
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t zordar-website website
+      - name: Both websites answer
+        run: |
+          docker run -d --read-only --tmpfs /tmp -p 8080:8080 -p 8081:8081 zordar-website
+          curl --retry 10 --retry-all-errors --retry-delay 1 -fsS http://localhost:8080/ | grep -q "<title>ZORDAR"
+          curl -fsS http://localhost:8081/ | grep -q "<title>Get ZORDAR"

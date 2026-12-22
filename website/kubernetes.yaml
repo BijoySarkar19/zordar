@@ -1,0 +1,61 @@
+# Runs both ZORDAR websites in their own namespace. See website/README.md.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: zordar
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: website
+  namespace: zordar
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: website }
+  template:
+    metadata:
+      labels: { app: website }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        fsGroup: 101
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: web
+          image: zordar-website:0.1.0
+          # The image is loaded into the cluster by hand, not downloaded.
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: landing, containerPort: 8080 }
+            - { name: download, containerPort: 8081 }
+          readinessProbe:
+            httpGet: { path: /, port: landing }
+          livenessProbe:
+            httpGet: { path: /, port: download }
+            periodSeconds: 30
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: website
+  namespace: zordar
+spec:
+  selector: { app: website }
+  ports:
+    - { name: landing, port: 8080, targetPort: landing }
+    - { name: download, port: 8081, targetPort: download }
