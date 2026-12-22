@@ -70,10 +70,12 @@ android {
 }
 
 // The released app is for ARM phones and tablets. Leaving out the libraries for
-// emulators saves about 10 MB. Debug builds keep them.
+// emulators saves about 10 MB. Debug builds keep them, and so do release builds
+// that GitHub tests on an emulator.
+val forEmulator = System.getenv("ZORDAR_EMULATOR") == "true"
 androidComponents {
     onVariants(selector().withBuildType("release")) {
-        it.packaging.jniLibs.excludes.addAll("lib/x86/**", "lib/x86_64/**")
+        if (!forEmulator) it.packaging.jniLibs.excludes.addAll("lib/x86/**", "lib/x86_64/**")
     }
 }
 

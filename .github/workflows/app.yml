@@ -103,6 +103,12 @@ jobs:
         working-directory: app
       - run: flutter build apk --debug --target-platform android-x64 --target integration_test/phone_test.dart
         working-directory: app
+      # The released app is built differently, and has crashed where the debug
+      # app did not. So the same tests run on both.
+      - run: flutter build apk --release --target-platform android-x64 --target integration_test/phone_test.dart
+        working-directory: app
+        env:
+          ZORDAR_EMULATOR: "true"
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
