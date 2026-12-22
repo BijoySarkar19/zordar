@@ -10,6 +10,9 @@ ZORDAR is an open-source AR laser tag game for Android phones and tablets, with 
 | `docs/game_rules.json` | Every number in the rules. Load it; never retype a value |
 | `docs/TECH_SPEC.md` | How it is built |
 | `docs/BUILD_PLAN.md` | The order of work and the check for each phase |
+| `docs/DECISIONS.md` | Choices the PRD left open, and changes to the plan |
+| `docs/PHONE_TESTS.md` | Tests for the owner to run on real phones |
+| `docs/RELEASE.md` | Signing and releasing |
 | `docs/WEBSITE.md` | The landing page and download page |
 | `docs/BRAND.md` | Colours, type and drawing style |
 | `design/home-screen.html` | Working design of the home screen and menus. Match its look and motion |
@@ -47,9 +50,10 @@ Emulators and tests cannot prove hit detection, delay, heat, battery, hotspots o
 
 ## Commands
 
-Fill these in when the app is created.
-
 - Run the app: `cd app && flutter run`
 - Tests: `cd app && flutter test`
 - Code check: `cd app && flutter analyze`
+- Emulator or phone test: `cd app && flutter test integration_test/phone_test.dart`
+- Build for phones: `cd app && flutter build apk --release --target-platform android-arm,android-arm64`
+- After changing the privacy, terms, safety or licence file: `python3 scripts/make_legal_pages.py`
 - Repository check: `python3 scripts/check_repo.py`

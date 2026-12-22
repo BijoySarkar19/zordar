@@ -9,8 +9,8 @@ This says how to build what the [product requirements](PRD.md) describe. Values 
 | App | Flutter, in Dart | One codebase for phones, tablets, iPhone and iPad |
 | Android camera | CameraX, in Kotlin | Works on many phones and reports whether both cameras can run |
 | iOS camera | AVFoundation, in Swift | Built into iOS |
-| Person and pose detection | MediaPipe or a MoveNet model, on the phone | Finds head, body and limbs. Compare both in phase 2 |
-| Network | Local sockets: reliable for events, fast for positions | No server and no internet |
+| Person and pose detection | MediaPipe on Android, with a small and a full model to compare in phase 2. Apple Vision on iOS | Finds head, body and limbs, on the phone |
+| Network | One encrypted local connection from each player to the host. See [decisions](DECISIONS.md) | No server and no internet |
 | Recording | The phone's own video encoder, fed by the game's drawing | Avoids a screen-recording prompt every match |
 | Saved data | A small local file | Nickname, settings, layouts and scores |
 
@@ -47,7 +47,7 @@ Player states while playing: `alive`, `healing`, `aimingGrenade`, `eliminated`, 
 
 ### Joining
 
-The host's code holds its local address, port, match ID and a random match key. The player's phone connects, proves it has the key, and sends its nickname, guns and app version. Reject a different app version with a clear message.
+The host's code holds its local address, port and match key. It is shown as a picture to scan, and as 12 letters and digits to type (see `DECISIONS.md`). The player's phone connects, proves it has the key, and sends its nickname, guns and app version. Reject a different app version with a clear message.
 
 ### Security
 
@@ -69,12 +69,12 @@ Encrypt match traffic with a key made from the match key. Check the size and con
 | `heal`, `healCancel`, `swap`, `pickup` | Player | Host | Action |
 | `position` | Player | Host | Position, accuracy and direction |
 | `map` | Host | Each player | Teammates always; opponents only if the option is on |
-| `face` | Player | Attacker | Short, small clip, only if the camera is on |
+| `face` | Player | Attacker, through the host | Short, small clip, only if the camera is on |
 | `score`, `end` | Host | All | Scores or final results |
 
 Phones measure the delay to the host often, so shot times can be compared.
 
-If a player disconnects, hold their place for 30 seconds. If the host leaves, end the match and show the last scores.
+If a player disconnects, hold their place for 10 seconds. If the host is silent for 3 seconds or leaves, show a 10-second countdown while trying to connect again, then end the match and show the last scores.
 
 ## Hits
 
@@ -154,7 +154,7 @@ Ask for each one when it is first needed, with a one-line reason.
 
 ## Builds
 
-GitHub Actions runs the tests on every pull request. A version tag builds `ZORDAR.apk`, checks its size and attaches it to a GitHub Release. The file name never changes, so this link always works:
+GitHub Actions runs the tests on every pull request. A version tag builds and signs `ZORDAR.apk`, checks its size and attaches it to a draft GitHub Release, which the owner publishes. See [how to release](RELEASE.md). The file name never changes, so this link always works:
 
 `https://github.com/BijoySarkar19/zordar/releases/latest/download/ZORDAR.apk`
 

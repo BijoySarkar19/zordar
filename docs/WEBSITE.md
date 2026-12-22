@@ -1,13 +1,14 @@
 # Website specification
 
-Two free Vercel sites, because there is no paid domain. Check that both names are free first.
+One free Vercel site, because there is no paid domain. `zordar.vercel.app` belongs to somebody else, so the planned address is `zordar-game.vercel.app`. Check that it is still free first.
 
-| Site | Address | Job |
+| Page | Address | Job |
 | --- | --- | --- |
-| Landing page | `zordar.vercel.app` | Explain the game and get people to download or contribute |
-| Download page | `zordar-app.vercel.app` | Install steps and the newest version |
+| Landing page | `/` | Explain the game and get people to download or contribute |
+| Download page | `/download` | Install steps and the newest version |
+| Privacy, terms, safety and licence | `/privacy`, `/terms`, `/safety`, `/licence` | The full text, from the documents in this repository |
 
-The landing page is built, in `website/landing`. Build the download page in `website/app`. Use plain, fast pages that work without JavaScript where possible. If a domain is bought later, move them to the main domain and an `app` subdomain.
+Everything is in `website/landing`. Use plain, fast pages that work without JavaScript where possible. Link between pages by file name, such as `download.html`, never by full address, so that links work wherever the site runs.
 
 ## Landing page
 
@@ -33,7 +34,8 @@ Until the first release, the button says "Follow on GitHub", not "Download".
 - One button to the newest `ZORDAR.apk`, with version, size and date from GitHub Releases
 - Steps to install an APK, with pictures, including Android's warning about apps from outside the store
 - Supported devices, and an honest note about iPhone and iPad
-- A checksum, so people can verify the file
+- An optional question with the checksum, shown only when there is a file to compare
+- A test version is offered, and named as one, until there is a finished release
 
 ## Search
 
@@ -42,7 +44,7 @@ Until the first release, the button says "Follow on GitHub", not "Download".
 - `VideoGame` and `FAQPage` structured data that match what the page shows
 - Link preview tags using `assets/brand/preview-1280x640.png`
 - Descriptive text for every image, real headings and fast loading
-- Add both sites to Google Search Console after launch and submit the sitemap
+- Add the site to Google Search Console after launch and submit the sitemap
 
 Do not use another game's name to attract visitors.
 
@@ -58,4 +60,4 @@ Do not use another game's name to attract visitors.
 - Works with a keyboard and a screen reader
 - Lighthouse scores of 90 or more for performance, accessibility, best practices and search
 - No broken links
-- Terms, privacy and safety match the files in this repository
+- Terms, privacy, safety and licence are shown in full on the site, and match the files in this repository

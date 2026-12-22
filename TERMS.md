@@ -39,4 +39,4 @@ Physical play carries a risk of injury and damage to property. You are responsib
 
 ## Changes
 
-We may update these terms. The history of this file shows every change.
+We may update these terms. The [history on GitHub](https://github.com/BijoySarkar19/zordar/commits/main/TERMS.md) shows every change.

@@ -20,7 +20,7 @@
 
 **ZORDAR** (Zone Of Real Duels in Augmented Reality) is a free, open-source laser tag game for Android phones and tablets. Your phone is the blaster and your house is the arena. Point the back camera at a friend, fire, and the hit lands on their screen. It works offline over Wi-Fi or a hotspot, with no vests, no sensors and no sign-up.
 
-> **Status: in development.** There is no download yet. We are building the hit test app first. Star the repository to follow along, or [help us build it](#help-build-it).
+> **Status: ready for its first phone tests.** The game is written, but nobody has played it on real phones yet, so there is no download. Star the repository to follow along, or [help us build it](#help-build-it).
 
 ## How to play
 
@@ -89,7 +89,7 @@ Drag any button to where you want it, change its size and transparency, and save
 
 ## Features
 
-These are planned for version 1. The [product requirements](docs/PRD.md) have the full rules.
+These are built but not yet tested on real phones. The [product requirements](docs/PRD.md) have the full rules.
 
 | | |
 | --- | --- |
@@ -120,7 +120,7 @@ You don't need to be an expert, and you don't need to write code.
 | Write code | [Architecture](docs/ARCHITECTURE.md), [technical specification](docs/TECH_SPEC.md) and [good first issues](docs/GOOD_FIRST_ISSUES.md) |
 | Draw or design | [Brand guide](docs/BRAND.md) |
 | Make sounds | [Sound list](docs/GOOD_FIRST_ISSUES.md#sound) |
-| Test on my phone | Open a **Phone test** issue. Older phones are especially useful |
+| Test on my phone | Follow the [phone tests](docs/PHONE_TESTS.md), then open a **Phone test** issue. Older phones are especially useful |
 | Build with Claude Code | [Ready-made prompts](docs/PROMPTS.md) |
 | Translate or write | [Contributing guide](CONTRIBUTING.md) |
 | Suggest an idea | Open a **Feature idea** issue |
@@ -189,7 +189,7 @@ You will be moving around while looking at a screen. Keep the lights on, clear t
 
 ## Documents
 
-[Product requirements](docs/PRD.md) | [Architecture](docs/ARCHITECTURE.md) | [Technical specification](docs/TECH_SPEC.md) | [Build plan](docs/BUILD_PLAN.md) | [Website](docs/WEBSITE.md) | [Roadmap](ROADMAP.md) | [Changelog](CHANGELOG.md) | [Support](SUPPORT.md) | [Terms](TERMS.md) | [Privacy](PRIVACY.md) | [Safety](SAFETY.md) | [Security](SECURITY.md) | [Code of conduct](CODE_OF_CONDUCT.md) | [Notices](NOTICE)
+[Product requirements](docs/PRD.md) | [Architecture](docs/ARCHITECTURE.md) | [Technical specification](docs/TECH_SPEC.md) | [Build plan](docs/BUILD_PLAN.md) | [Decisions](docs/DECISIONS.md) | [Phone tests](docs/PHONE_TESTS.md) | [Releasing](docs/RELEASE.md) | [Website](docs/WEBSITE.md) | [Roadmap](ROADMAP.md) | [Changelog](CHANGELOG.md) | [Support](SUPPORT.md) | [Terms](TERMS.md) | [Privacy](PRIVACY.md) | [Safety](SAFETY.md) | [Security](SECURITY.md) | [Code of conduct](CODE_OF_CONDUCT.md) | [Notices](NOTICE)
 
 ## Licence
 

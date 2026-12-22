@@ -15,3 +15,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python3 scripts/check_repo.py
+      - run: python3 scripts/make_legal_pages.py --check
+
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t zordar-website website
+      - name: Every page answers
+        run: |
+          docker run -d --read-only --tmpfs /tmp -p 8080:8080 zordar-website
+          curl --retry 10 --retry-all-errors --retry-delay 1 -fsS http://localhost:8080/ | grep -q "<title>ZORDAR"
+          for page in download privacy terms safety licence; do
+            curl -fsS http://localhost:8080/$page | grep -q "</footer>"
+            curl -fsS http://localhost:8080/$page.html | grep -q "</footer>"
+          done

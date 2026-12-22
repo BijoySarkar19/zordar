@@ -1,0 +1,70 @@
+import 'game_rules.dart';
+
+/// Values that game_rules.json does not settle. They are starting points, to
+/// be changed after playtests, and are explained in docs/DECISIONS.md.
+class GunTuning {
+  const GunTuning({
+    required this.magazine,
+    required this.shotGap,
+    required this.reload,
+    required this.range,
+  });
+
+  final int magazine;
+
+  /// Shortest time between two shots, and the reload time, in milliseconds.
+  final int shotGap, reload;
+
+  /// Damage is zero beyond this distance, in metres.
+  final Map<Arena, double> range;
+}
+
+const gunTuning = {
+  Gun.rifle: GunTuning(
+    magazine: 24,
+    shotGap: 280,
+    reload: 1800,
+    range: {Arena.room: 10, Arena.house: 15, Arena.outdoors: 30},
+  ),
+  Gun.smg: GunTuning(
+    magazine: 30,
+    shotGap: 140,
+    reload: 1600,
+    range: {Arena.room: 8, Arena.house: 10, Arena.outdoors: 15},
+  ),
+  Gun.shotgun: GunTuning(
+    magazine: 6,
+    shotGap: 850,
+    reload: 2200,
+    range: {Arena.room: 4, Arena.house: 4, Arena.outdoors: 6},
+  ),
+  Gun.sniper: GunTuning(
+    magazine: 5,
+    shotGap: 1400,
+    reload: 2600,
+    range: {Arena.room: 12, Arena.house: 20, Arena.outdoors: 45},
+  ),
+};
+
+abstract final class Tuning {
+  /// How far away an eliminated player's items can be picked up, in metres.
+  static const pickupRange = 2.5;
+
+  /// A phone that says nothing for this long has lost its connection. Phones
+  /// answer each other every 0.7 seconds.
+  static const silence = 3000;
+
+  /// Two shots fired at almost the same moment both count, even if the first
+  /// one eliminated the other attacker.
+  static const tradeWindow = 300;
+
+  /// Network delay can bunch shots together, so the host allows a little slack.
+  static const shotGapSlack = 60;
+
+  static const warnRadius = 8.0;
+  static const arenaRadius = {
+    Arena.room: 4.0,
+    Arena.house: 12.0,
+    Arena.outdoors: 40.0,
+  };
+}

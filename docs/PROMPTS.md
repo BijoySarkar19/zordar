@@ -61,7 +61,7 @@ Measure the APK size, memory in a match and frames per second. Compare them with
 ## 7. Website
 
 ```text
-Read docs/WEBSITE.md and website/README.md. The landing page is already built in website/landing. Help me put it on Vercel, then build the download page in website/app in the same style, with structured data, link previews and Vercel Web Analytics. Run the checks at the end of the file, and show me previews before publishing.
+Read docs/WEBSITE.md and website/README.md. The whole website is already built in website/landing. Help me put it on Vercel, with Vercel Web Analytics. Run the checks at the end of docs/WEBSITE.md, and show me previews before publishing. Then check every page and link on the live address.
 ```
 
 ## 8. Review before launch

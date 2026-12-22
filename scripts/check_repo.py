@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_BYTES = 2 * 1024 * 1024
-SKIP = {".git", "build", ".dart_tool", "node_modules"}
+SKIP = {".git", ".gradle", "build", ".dart_tool", "node_modules", "Pods"}
 LINK = re.compile(r"\]\(([^)\s]+)\)|(?:src|href)=\"([^\"]+)\"")
 EXTERNAL = ("http://", "https://", "mailto:", "#")
 
@@ -30,10 +30,10 @@ def main():
                 ElementTree.parse(path)
             except ElementTree.ParseError as error:
                 problems.append(f"{name}: damaged SVG ({error})")
-        if path.suffix == ".md":
+        if path.suffix == ".md" or name.parts[0] == "website" and path.suffix == ".html":
             for match in LINK.finditer(path.read_text(encoding="utf-8")):
                 target = match.group(1) or match.group(2)
-                if target.startswith(EXTERNAL):
+                if target.startswith(EXTERNAL) or target.startswith("data:"):
                     continue
                 if not (path.parent / target.split("#")[0]).exists():
                     problems.append(f"{name}: broken link to {target}")
