@@ -57,9 +57,11 @@ jobs:
       # signs a release.
       - uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
+          path: /home/runner/.android/debug.keystore
           key: test-app-key-1
       - run: flutter build apk --release --target-platform android-arm,android-arm64
+        env:
+          ANDROID_USER_HOME: /home/runner/.android
       - name: Check the size limit
         run: python3 ../scripts/check_apk.py build/app/outputs/flutter-apk/app-release.apk
       - run: mv build/app/outputs/flutter-apk/app-release.apk ZORDAR.apk

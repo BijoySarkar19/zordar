@@ -32,7 +32,7 @@ What was chosen while building the app, where the [product requirements](PRD.md)
 
 **Back asks first.** On Home it asks before closing the game. In a lobby or a match it asks before leaving. During a match the question is see-through, and the match does not wait. **Step out** has its own button.
 
-**One key for test apps.** GitHub keeps one signing key for test builds, so a new one installs over the last. It is only for testing: anyone who can open a pull request could read it. If GitHub drops it after a week without builds, the next build makes a new one, and the old app must be removed once.
+**One key for test apps.** GitHub keeps one signing key for test builds, so a new one installs over the last. It is only for testing: anyone who can open a pull request could read it. Each pull request and `main` have their own copy until the key exists on `main`. If GitHub drops it, for example after a week without builds, the next build makes a new one, and the old app must be removed once.
 
 ## Known limits
 
