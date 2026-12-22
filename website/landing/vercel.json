@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true,
+  "redirects": [
+    {"source": "/index.html", "destination": "/", "permanent": true},
+    {"source": "/:page(download|privacy|terms|safety|licence).html", "destination": "/:page", "permanent": true}
+  ],
+  "rewrites": [{"source": "/:page(download|privacy|terms|safety|licence)", "destination": "/:page.html"}],
   "headers": [
     {
       "source": "/(.*)",
