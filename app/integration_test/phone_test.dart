@@ -85,7 +85,8 @@ void main() {
         .first
         .timeout(const Duration(seconds: 60));
     await phone.recordStart(mic: false);
-    await Future<void>.delayed(const Duration(seconds: 2));
+    // A slow emulator needs several seconds before its first pictures are ready.
+    await Future<void>.delayed(const Duration(seconds: 10));
     await phone.sound('rifle', 1, 1);
     await Future<void>.delayed(const Duration(seconds: 2));
     await phone.recordStop();
@@ -102,7 +103,7 @@ void main() {
     );
     final store = Store(rules, null)
       ..ready = true
-      ..name = 'Host';
+      ..name = 'Asha';
     final info = await phone.info();
     final game = Game(rules: rules, store: store, phone: phone, info: info);
     await t.pumpWidget(ZordarApp(game));
