@@ -354,6 +354,9 @@ class MatchController extends ChangeNotifier {
         if (_dark > 40) _warn(Warning.dark);
         locked.value = _target()?.part;
         _lookForPickup();
+      case CameraBroke():
+        cameraProblem = CameraBroke.text;
+        notifyListeners();
       case AimMoved():
         yaw = e.yaw;
         pitch = e.pitch;

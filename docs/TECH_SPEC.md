@@ -47,7 +47,7 @@ Player states while playing: `alive`, `healing`, `aimingGrenade`, `eliminated`, 
 
 ### Joining
 
-The host's code holds its local address, port, match ID and a random match key. The player's phone connects, proves it has the key, and sends its nickname, guns and app version. Reject a different app version with a clear message.
+The host's code holds its local address, port and match key. It is shown as a picture to scan, and as 12 letters and digits to type (see `DECISIONS.md`). The player's phone connects, proves it has the key, and sends its nickname, guns and app version. Reject a different app version with a clear message.
 
 ### Security
 

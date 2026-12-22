@@ -26,7 +26,13 @@ What was chosen while building the app, where the [product requirements](PRD.md)
 
 **iPhone.** It uses Apple's own body detection, so no model is included. Recording and firing with the volume button are not available there.
 
-**ARM phones only.** The released APK leaves out code for Intel processors, which saves about 10 MB. Emulators need a debug build.
+**ARM phones only.** The released APK leaves out code for Intel processors, which saves about 10 MB. Emulators need a debug build, or a release built with `ZORDAR_EMULATOR=true`. GitHub tests both, because the first phone test found a crash that only the released build had.
+
+**A code to type.** The host's lobby shows 12 letters and digits under the picture code, for a phone that cannot scan. They hold the end of the host's address, one of 16 ports, a secret and a check for typing mistakes. The start of the address comes from the guest's own address, because both are on the same network. On a very large network, such as some offices, it may not find the host, but scanning still works. The match key is worked out from the secret, slowly on purpose, so that someone listening to the network cannot quickly try every secret.
+
+**Back asks first.** On Home it asks before closing the game. In a lobby or a match it asks before leaving. During a match the question is see-through, and the match does not wait. **Step out** has its own button.
+
+**One key for test apps.** GitHub keeps one signing key for test builds, so a new one installs over the last. It is only for testing: anyone who can open a pull request could read it. If GitHub drops it after a week without builds, the next build makes a new one, and the old app must be removed once.
 
 ## Known limits
 

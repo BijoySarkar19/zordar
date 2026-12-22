@@ -237,7 +237,7 @@ class HelpPanel extends StatelessWidget {
 
   static const _steps = [
     ('Host', 'One player shares Wi-Fi or a hotspot and picks the rules.'),
-    ('Join', 'Everyone else scans the code. No sign-up.'),
+    ('Join', 'Everyone else scans or types the code. No sign-up.'),
     ('Play', 'Aim with the back camera, fire and take cover.'),
     ('Win', 'Top the score before time runs out.'),
   ];

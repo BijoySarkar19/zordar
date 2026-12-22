@@ -16,7 +16,7 @@ The whole game runs in landscape, from Home to results, and turns either way up.
 | --- | --- |
 | Solo, Duo or Squad | Sets the mode without leaving Home |
 | Host | Mode, arena, match time, opponents on the map and score limit, then the lobby |
-| Join | The code scanner |
+| Join | The code scanner, or a box to type the code |
 | Your kit | Choose two guns, with one in hand and one on the shoulder |
 | Buttons | The button editor |
 | Practice | Target practice for 15 seconds, which anyone can skip |
@@ -56,7 +56,7 @@ Every mode is a respawn deathmatch. The host picks the arena and a match time of
 
 - **Arenas:** one room, whole house or outdoors.
 - **Respawn:** 5 seconds out, then 3 seconds of protection.
-- **Joining:** connect to the host's Wi-Fi or hotspot, scan the code and type a nickname. There is no sign-up.
+- **Joining:** connect to the host's Wi-Fi or hotspot, scan the host's code or type it, and choose a nickname. There is no sign-up.
 - **Results:** eliminations, deaths, accuracy, damage and best player.
 
 ## Damage

@@ -102,6 +102,8 @@ def licence():
     return "Licence", intro, sections, body
 
 
+BACK = '<a class="bk" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>Back to home</a>'
+
 STYLE = """
 @font-face{font-family:Unbounded;src:url(assets/unbounded.woff2) format("woff2");font-weight:200 900;font-display:swap}
 @font-face{font-family:Archivo;src:url(assets/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -112,6 +114,7 @@ h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;font-weight:700;line-height:
 .w{max-width:1320px;margin-inline:auto;padding-inline:var(--pad)}a{color:inherit;text-underline-offset:4px}:focus-visible{outline:3px solid var(--amber);outline-offset:4px;border-radius:6px}main :focus-visible{outline-color:var(--blue)}
 .skip{position:absolute;left:16px;top:-80px;background:#fff;color:var(--night);padding:12px 18px;border-radius:12px;z-index:50}.skip:focus{top:12px}
 .bar{position:sticky;top:0;z-index:20;background:#1B33DD;color:#fff}.bar .w{display:flex;flex-wrap:wrap;align-items:center;column-gap:clamp(16px,2.4vw,32px);min-height:64px}.bar .lg{margin-inline-end:auto}.lg svg{display:block;height:26px;width:auto}.bar a{text-decoration:none;font-weight:600;padding:12px 0}.bar a:not(.lg):hover,.bar [aria-current]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px;text-decoration-color:var(--amber)}
+.bar a.bk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 12px;border-radius:22px;background:#ffffff24;margin-inline-end:auto;white-space:nowrap}.bar a.bk:hover{background:#ffffff3d;text-decoration:none}.bk svg{width:20px;height:20px}.bar .lg{margin-inline-end:0}
 .top{background:linear-gradient(#1B33DD,#2A47FF 60%,#5C7BFF);color:#fff;padding-block:clamp(36px,6vw,84px)}.top h1{font-size:clamp(34px,5.4vw,72px)}.top p{margin:18px 0 0;max-width:62ch}
 .doc{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:clamp(28px,6vw,100px);padding-block:clamp(36px,5vw,76px)}
 .toc{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 120px);overflow:auto}.toc ol{list-style:none;margin:0;padding:0}.toc li{margin:0;padding:0}.toc a{display:block;padding:9px 0;text-decoration:none;font-weight:600;line-height:1.3}.toc a:hover{text-decoration:underline;text-decoration-thickness:2px}
@@ -121,7 +124,7 @@ footer{background:var(--night);color:#fff;padding-block:40px}footer .w{display:f
 @media(max-width:860px){.doc{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none;font-size:16px;border-bottom:2px solid #0A0F3D1f;padding-bottom:20px}
 .toc ol{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
 table,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tr{border-bottom:3px solid var(--blue);padding-block:16px}td{border:0;padding:3px 0}td:first-child{font-size:19px}td:not(:first-child)::before{content:attr(data-label);display:block;font-size:14px;font-weight:600;color:#4A5590;margin-top:8px}}
-@media(max-width:560px){html{scroll-padding-top:128px}.bar .lg{flex-basis:100%;padding:12px 0 0}.bar .w{padding-bottom:2px}}
+@media(max-width:560px){html{scroll-padding-top:128px}.bar .lg{flex:1 0 calc(100% - 190px);padding:12px 0}.bar a.bk{margin:8px 0 0;padding:0 12px 0 8px;gap:5px}.bar .w{column-gap:14px;padding-bottom:2px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.bar,.toc,footer{display:none}.doc{display:block}.top{background:none;color:inherit;padding:0}}
 """
@@ -151,7 +154,7 @@ def page(name, logos):
         "</head>",
         "<body>",
         '<a class="skip" href="#main">Skip to the page</a>',
-        f'<header class="bar"><div class="w"><a class="lg" href="./" aria-label="ZORDAR home">{logos[0]}</a>{menu}</div></header>',
+        f'<header class="bar"><div class="w"><a class="lg" href="./" aria-label="ZORDAR home">{logos[0]}</a>{BACK}{menu}</div></header>',
         '<main id="main">',
         f'<div class="top"><div class="w"><h1>{title}</h1>{"".join(intro)}</div></div>',
         f'<div class="w doc"><nav class="toc" aria-label="On this page"><ol>{contents}</ol></nav>',
@@ -161,6 +164,7 @@ def page(name, logos):
         "</main>",
         f'<footer><div class="w"><a class="lg" href="./" aria-label="ZORDAR home">{logos[1]}</a>{menu.replace(" aria-current=" + chr(34) + "page" + chr(34), "")}<a href="{REPO}">GitHub</a></div></footer>',
         "<script>if(/\\.vercel\\.app$/.test(location.hostname)){const s=document.createElement('script');s.defer=true;s.src='/_vercel/insights/script.js';document.head.append(s)}</script>",
+        '<script src="assets/top.js" defer></script>',
         "</body>",
         "</html>",
         "",

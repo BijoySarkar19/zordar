@@ -41,7 +41,7 @@ GitHub's checks fail if a page and its document differ.
 The website is also a public image on Docker Hub, [`bijoysarkar19/zordar-website`](https://hub.docker.com/r/bijoysarkar19/zordar-website), for Intel and ARM computers. The game itself is a phone app, so it does not run in Docker.
 
 ```powershell
-docker run -d --name zordar-website --restart unless-stopped --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 bijoysarkar19/zordar-website:0.2.0
+docker run -d --name zordar-website --restart unless-stopped --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 bijoysarkar19/zordar-website:0.3.0
 ```
 
 Then open <http://localhost:8080>. Only your own computer can open it. To remove it, run `docker rm -f zordar-website`.
@@ -62,8 +62,8 @@ While the last command runs, open <http://localhost:9080>. To remove it, run `ku
 Change the version in `Dockerfile`, `kubernetes.yaml` and the commands here. Then, signed in to Docker Hub as the owner:
 
 ```powershell
-docker build --provenance=false --platform linux/amd64,linux/arm64 -t bijoysarkar19/zordar-website:0.2.0 -t bijoysarkar19/zordar-website:latest website
-docker push bijoysarkar19/zordar-website:0.2.0
+docker build --provenance=false --platform linux/amd64,linux/arm64 -t bijoysarkar19/zordar-website:0.3.0 -t bijoysarkar19/zordar-website:latest website
+docker push bijoysarkar19/zordar-website:0.3.0
 docker push bijoysarkar19/zordar-website:latest
 ```
 

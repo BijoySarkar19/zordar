@@ -25,4 +25,13 @@ Important changes to ZORDAR are listed here, newest first.
 - A workflow that signs a release and leaves it as a draft
 - Guides for releasing and for testing on real phones
 
-Nothing here has been tested on a real phone yet.
+- A 12-letter code in the lobby, for phones that cannot scan
+- A question before Back closes the game or leaves a lobby or match
+- **Back to home** and a round button to the top on the website's pages
+
+### Fixed
+
+- The app closed when it started looking for people, in the outfit scan and at the start of a match. Only the released build did this
+- A new test app could not be installed over an older one
+
+The first test on real phones found both problems. The fixes still have to be tried on those phones.

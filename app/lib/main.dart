@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'rules/game_rules.dart';
 import 'screens/first_launch.dart';
 import 'screens/home.dart';
 import 'store.dart';
+import 'ui/ask.dart';
 import 'ui/theme.dart';
 import 'vision/native.dart';
 
@@ -57,6 +59,24 @@ class _Start extends StatelessWidget {
   const _Start();
 
   @override
-  Widget build(BuildContext context) =>
-      Game.of(context).store.ready ? const HomeScreen() : const FirstLaunch();
+  Widget build(BuildContext context) => PopScope(
+    canPop: false,
+    onPopInvokedWithResult: (popped, _) {
+      if (!popped) unawaited(askToQuit(context));
+    },
+    child: Game.of(context).store.ready
+        ? const HomeScreen()
+        : const FirstLaunch(),
+  );
+}
+
+/// Back on the first screen asks before it closes the game.
+Future<void> askToQuit(BuildContext context) async {
+  final quit = await ask(
+    context,
+    title: 'Quit ZORDAR?',
+    text: 'Do you really want to close the game?',
+    yes: 'Quit',
+  );
+  if (quit) await SystemNavigator.pop();
 }

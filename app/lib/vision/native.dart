@@ -114,6 +114,13 @@ class PeopleSeen extends PhoneEvent {
   final double light;
 }
 
+/// This phone cannot look for people. Only a new build of the app can fix it.
+class CameraBroke extends PhoneEvent {
+  const CameraBroke();
+  static const text =
+      'This phone could not start finding people. Please report it on GitHub.';
+}
+
 class CodeSeen extends PhoneEvent {
   const CodeSeen(this.text);
   final String text;
@@ -225,6 +232,7 @@ class NativePhone extends Phone {
       age: e['age']! as int,
       light: _d(e['light']),
     ),
+    'broken' => const CameraBroke(),
     'code' => CodeSeen(e['text']! as String),
     'face' => FaceSeen(e['jpeg']! as Uint8List),
     'aim' => AimMoved(_d(e['yaw']), _d(e['pitch']), _d(e['heading'])),

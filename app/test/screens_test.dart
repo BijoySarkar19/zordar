@@ -12,6 +12,7 @@ import 'package:zordar/match/host_session.dart';
 import 'package:zordar/match/match_controller.dart';
 import 'package:zordar/match/match_engine.dart';
 import 'package:zordar/match/player_session.dart';
+import 'package:zordar/net/join_code.dart';
 import 'package:zordar/net/secure_link.dart';
 import 'package:zordar/rules/game_rules.dart';
 import 'package:zordar/screens/editor.dart';
@@ -322,6 +323,139 @@ void main() {
     nav.pop();
     await live(t, 900);
     await t.runAsync(() async => rohan.dispose());
+    await wait(t, 3000);
+  });
+
+  testWidgets('Back asks before it closes the game', (t) async {
+    await open(t, newGame(), sizes['small']!);
+    final asked = <String>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        asked.add(call.method);
+        return null;
+      },
+    );
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await t.binding.handlePopRoute();
+    await wait(t, 600);
+    expect(find.text('Quit ZORDAR?'), findsOneWidget);
+    await shoot(t, 'quit');
+    await t.tap(find.text('Cancel'));
+    await wait(t, 600);
+    expect(find.text('Quit ZORDAR?'), findsNothing);
+    expect(asked, isNot(contains('SystemNavigator.pop')));
+
+    await t.binding.handlePopRoute();
+    await wait(t, 600);
+    await t.binding.handlePopRoute();
+    await wait(t, 600);
+    expect(find.text('Quit ZORDAR?'), findsNothing, reason: 'Back cancels');
+
+    // An open panel closes without a question.
+    await t.tap(find.text('Safety'));
+    await wait(t, 900);
+    await t.binding.handlePopRoute();
+    await wait(t, 700);
+    expect(find.text('Quit ZORDAR?'), findsNothing);
+
+    await t.binding.handlePopRoute();
+    await wait(t, 600);
+    await t.tap(find.text('Quit'));
+    await wait(t, 600);
+    expect(asked, contains('SystemNavigator.pop'));
+  });
+
+  testWidgets('Back asks before it leaves a lobby or a match', (t) async {
+    final game = newGame();
+    game.store.settings = game.store.settings.copy(mode: GameMode.solo);
+    await open(t, game, sizes['small']!);
+    late MatchController c;
+    late PlayerSession rohan;
+    await t.runAsync(() async {
+      c = await MatchController.asHost(game);
+      final (a, b) = LocalLink.pair();
+      c.host!.connect(a);
+      rohan = PlayerSession(b, rules)
+        ..hello(name: 'Rohan', colour: 0, kit: const [Gun.sniper, Gun.shotgun]);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    c.code = JoinCode(
+      addresses: const ['192.168.43.1'],
+      port: 28600,
+      key: JoinCode.newKey(),
+      typed: 'K7PX-3MQD-9T2A',
+    );
+    final nav = t.state<NavigatorState>(find.byType(Navigator));
+    unawaited(nav.push(FadeRoute<void>((_) => MatchFlow(c))));
+    await live(t, 900);
+    expect(find.text('K7PX-3MQD-9T2A'), findsOneWidget);
+    await shoot(t, 'lobby-code');
+    await t.tap(find.bySemanticsLabel('Back').last);
+    await live(t, 600);
+    expect(find.text('Leave the lobby?'), findsOneWidget);
+    await shoot(t, 'lobby-leave');
+
+    // The match starts while the question is open.
+    expect(c.host!.start(), isNull);
+    await live(t, 700);
+    expect(find.text('Leave the lobby?'), findsNothing);
+    expect(find.byType(MatchScreen), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await live(t, 600);
+    expect(find.text('Quit this match?'), findsOneWidget);
+    await shoot(t, 'match-quit');
+    await t.tap(find.text('Cancel'));
+    await live(t, 400);
+    expect(find.byType(MatchScreen), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await live(t, 600);
+    await t.tap(find.text('Quit'));
+    await live(t, 900);
+    expect(find.byType(MatchScreen), findsNothing);
+    expect(find.text('Start a match'), findsOneWidget);
+    await t.runAsync(() async => rohan.dispose());
+    await wait(t, 3000);
+  });
+
+  testWidgets('a code can be typed instead of scanned', (t) async {
+    await open(t, newGame(), sizes['small']!);
+    await t.tap(find.text('Join'));
+    await wait(t, 900);
+    await t.tap(find.text('Type the code instead'));
+    await wait(t, 500);
+    await t.enterText(find.byType(TextField), 'k7px3mqd9t2');
+    await wait(t, 300);
+    expect(find.text('K7PX-3MQD-9T2'), findsOneWidget);
+    await shoot(t, 'join-typing');
+    await t.ensureVisible(find.text('Join').last);
+    await t.tap(find.text('Join').last);
+    await wait(t, 300);
+    expect(find.text('The code has 12 letters and numbers.'), findsOneWidget);
+  });
+
+  testWidgets('a detector that cannot start says so', (t) async {
+    final game = newGame();
+    await open(t, game, sizes['phone']!);
+    late MatchController c;
+    await t.runAsync(() async => c = await MatchController.asHost(game));
+    final nav = t.state<NavigatorState>(find.byType(Navigator));
+    unawaited(nav.push(FadeRoute<void>((_) => MatchFlow(c))));
+    await live(t, 900);
+    await t.tap(find.text('Scan outfit'));
+    await live(t, 700);
+    phone.say(const CameraBroke());
+    await live(t, 200);
+    expect(find.text(CameraBroke.text), findsOneWidget);
+    await t.tap(find.text('Not now'));
+    await live(t, 600);
+    nav.pop();
+    await live(t, 700);
     await wait(t, 3000);
   });
 

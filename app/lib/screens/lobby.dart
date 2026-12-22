@@ -58,7 +58,6 @@ class _LobbyViewState extends State<LobbyView> {
       return Panel(
         title: host ? 'Your lobby' : 'Lobby',
         full: true,
-        onBack: () => Navigator.of(context).pop(),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -127,8 +126,9 @@ class _LobbyViewState extends State<LobbyView> {
   );
 
   Widget _code(BuildContext context) {
-    final size = (MediaQuery.sizeOf(context).height * .6).clamp(170.0, 320.0);
+    final size = (MediaQuery.sizeOf(context).height * .54).clamp(170.0, 320.0);
     final code = widget.match.code?.encode();
+    final typed = widget.match.code?.typed;
     return Column(
       children: [
         Container(
@@ -166,17 +166,32 @@ class _LobbyViewState extends State<LobbyView> {
             width: size,
             child: Press(
               onTap: () async {
-                await Clipboard.setData(ClipboardData(text: code));
+                await Clipboard.setData(ClipboardData(text: typed ?? code));
                 if (mounted) setState(() => _copied = true);
               },
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              label: typed == null
+                  ? 'Copy the code'
+                  : 'Code to type: ${typed.split('').join(' ')}. Tap to copy',
+              child: Column(
                 children: [
-                  const ZIcon(Ico.copy, size: 18, color: Z.soft),
-                  const SizedBox(width: 8),
-                  Text(
-                    _copied ? 'Copied' : 'Copy the code',
-                    style: ZText.body(14.5, color: Z.soft, weight: 600),
+                  if (typed != null) ...[
+                    Text(
+                      'Or type this code',
+                      style: ZText.body(14.5, color: Z.soft, weight: 600),
+                    ),
+                    FittedBox(child: Text(typed, style: ZText.display(22))),
+                    const SizedBox(height: 2),
+                  ],
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const ZIcon(Ico.copy, size: 18, color: Z.soft),
+                      const SizedBox(width: 8),
+                      Text(
+                        _copied ? 'Copied' : 'Copy the code',
+                        style: ZText.body(14.5, color: Z.soft, weight: 600),
+                      ),
+                    ],
                   ),
                 ],
               ),

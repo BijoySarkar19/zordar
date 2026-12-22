@@ -45,6 +45,9 @@ class _ScanScreenState extends State<ScanScreen> {
   Future<void> _start(Game game) async {
     _seen = game.phone.events.listen((e) {
       if (e is PeopleSeen) _look(e.frame);
+      if (e is CameraBroke && mounted) {
+        setState(() => _problem = CameraBroke.text);
+      }
     });
     final q = game.quality;
     try {

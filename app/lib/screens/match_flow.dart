@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../game.dart';
 import '../match/match_controller.dart';
 import '../match/player_session.dart';
+import '../ui/ask.dart';
 import '../ui/panel.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
@@ -24,6 +25,7 @@ class MatchFlow extends StatefulWidget {
 class _MatchFlowState extends State<MatchFlow> {
   MatchController get _c => widget.match;
   PlayerPhase _phase = PlayerPhase.joining;
+  bool _asking = false;
 
   @override
   void initState() {
@@ -42,6 +44,8 @@ class _MatchFlowState extends State<MatchFlow> {
       unawaited(_c.leaveMatch());
     }
     setState(() => _phase = next);
+    // The question no longer fits, and must not cover the start of a match.
+    if (_asking) Navigator.of(context).pop(false);
   }
 
   @override
@@ -53,15 +57,33 @@ class _MatchFlowState extends State<MatchFlow> {
 
   void _leave() => Navigator.of(context).pop();
 
+  /// Nobody should leave by accident. The match does not wait for the answer.
+  Future<void> _askToLeave() async {
+    final lobby = _phase == PlayerPhase.lobby;
+    _asking = true;
+    final leave = await ask(
+      context,
+      title: lobby ? 'Leave the lobby?' : 'Quit this match?',
+      text: _c.isHost
+          ? 'You are the host, so this ends it for everyone.'
+          : lobby
+          ? 'You can join again with the same code.'
+          : 'The match goes on without you.',
+      yes: lobby ? 'Leave' : 'Quit',
+      seeThrough: !lobby,
+    );
+    _asking = false;
+    if (leave && mounted) _leave();
+  }
+
   @override
   Widget build(BuildContext context) {
     final live =
         _phase == PlayerPhase.countdown || _phase == PlayerPhase.playing;
     return PopScope(
-      canPop: !live,
+      canPop: !live && _phase != PlayerPhase.lobby,
       onPopInvokedWithResult: (popped, _) {
-        // Back during a match opens the way out, so nobody leaves by accident.
-        if (!popped) _c.session.stepOut();
+        if (!popped && !_asking) unawaited(_askToLeave());
       },
       child: Material(
         type: MaterialType.transparency,

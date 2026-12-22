@@ -8,7 +8,7 @@ An emulator cannot show whether hits, delay, heat, hotspots or GPS are good. The
 2. Under **Artifacts**, download `ZORDAR-test-apk` and unzip it.
 3. Send `ZORDAR.apk` to each phone and install it. Android asks you to allow this once.
 
-Each test build may have a different test key. If Android refuses to update, remove the old copy first.
+If Android says **App not installed**, remove the old ZORDAR first, then install again. Test builds made before 23 December 2026 each had a different key, so they cannot replace each other.
 
 ## 1. Does it open? (one phone, 5 minutes)
 
@@ -16,12 +16,15 @@ Each test build may have a different test key. If Android refuses to update, rem
 2. Look at Home, Guns, Settings and Buttons. Does anything overlap or look wrong?
 3. Turn the sound up and play **Practice**. Do the shots and hits sound good?
 
+4. Press **Host**, then **Open lobby**, then **Scan outfit**. Point the phone at someone. Does the circle fill?
+5. Press the phone's Back button in the lobby and on Home. Does it ask before it leaves?
+
 **Pass:** nothing crashes, and it stays sideways. This finishes phase 1.
 
 ## 2. The hit test (two phones, 20 minutes)
 
 1. On phone A turn on the hotspot. Connect phone B to it.
-2. On A press **Host**. On B press **Join** and scan the code. Start a Solo match.
+2. On A press **Host**. On B press **Join** and scan the code. Do it once more with **Type the code instead**. Start a Solo match.
 3. Stand 5 metres apart in normal room light. B stands still.
 4. A aims at B and fires 10 shots, one at a time. Count the ones that hit.
 5. On A, open **Settings**, then **Hit test log**, and copy the report.

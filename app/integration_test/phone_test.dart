@@ -1,5 +1,6 @@
 // Runs on an emulator or a real phone, with the real camera, sensors, sounds
 // and recorder. It proves that they start and answer, not that aiming is good.
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -9,6 +10,7 @@ import 'package:zordar/match/match_controller.dart';
 import 'package:zordar/match/player_session.dart';
 import 'package:zordar/net/host_server.dart';
 import 'package:zordar/net/join_code.dart';
+import 'package:zordar/net/typed_code.dart';
 import 'package:zordar/rules/game_rules.dart';
 import 'package:zordar/store.dart';
 import 'package:zordar/vision/native.dart';
@@ -94,6 +96,38 @@ void main() {
     await phone.cameraStop();
   });
 
+  testWidgets('the outfit scan opens from the lobby', (t) async {
+    final rules = GameRules.parse(
+      await rootBundle.loadString('assets/game_rules.json'),
+    );
+    final store = Store(rules, null)
+      ..ready = true
+      ..name = 'Host';
+    final info = await phone.info();
+    final game = Game(rules: rules, store: store, phone: phone, info: info);
+    await t.pumpWidget(ZordarApp(game));
+    await t.pump(const Duration(seconds: 2));
+    await t.tap(find.text('Host'));
+    await t.pump(const Duration(seconds: 1));
+    await t.ensureVisible(find.text('Open lobby'));
+    await t.tap(find.text('Open lobby'));
+    for (
+      var i = 0;
+      i < 40 && find.text('Scan outfit').evaluate().isEmpty;
+      i++
+    ) {
+      await t.pump(const Duration(milliseconds: 250));
+    }
+    await t.pump(const Duration(seconds: 1));
+    final seen = next<PeopleSeen>(60);
+    await t.tap(find.text('Scan outfit'));
+    await t.pump(const Duration(seconds: 1));
+    await seen;
+    expect(find.text('Scan your outfit'), findsOneWidget);
+    t.state<NavigatorState>(find.byType(Navigator)).popUntil((r) => r.isFirst);
+    await t.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('two players finish a match on this phone', (t) async {
     final rules = GameRules.parse(
       await rootBundle.loadString('assets/game_rules.json'),
@@ -109,11 +143,10 @@ void main() {
     expect(find.text('Start a match'), findsOneWidget);
 
     final c = await MatchController.asHost(game);
-    final code = JoinCode(
-      addresses: const ['127.0.0.1'],
-      port: c.server!.port,
-      key: c.server!.key,
-    );
+    // Joins the way a second phone does, with the code typed by hand.
+    final typed = TypedCode.read((await c.server!.code())!.typed!)!;
+    await phone.network(true);
+    final code = (await typed.open(await localAddresses()))!;
     final guest = PlayerSession(await connectToHost(code), rules)
       ..hello(name: 'Guest', colour: 1, kit: const [Gun.sniper, Gun.smg]);
     Future<void> until(bool Function() done) async {

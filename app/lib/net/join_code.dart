@@ -12,12 +12,16 @@ class JoinCode {
     required this.port,
     required this.key,
     this.version = protocolVersion,
+    this.typed,
   });
 
   final List<String> addresses;
   final int port;
   final Uint8List key;
   final int version;
+
+  /// The short form to type by hand. Only the host has it.
+  final String? typed;
 
   static Uint8List newKey() {
     final r = Random.secure();
@@ -68,17 +72,18 @@ bool isLocalAddress(String text) {
       (b[0] == 169 && b[1] == 254);
 }
 
-/// This phone's own addresses, with Wi-Fi and hotspots first.
+/// This phone's own addresses, with its own hotspot first, then Wi-Fi.
 Future<List<String>> localAddresses() async {
   final all = await NetworkInterface.list(type: InternetAddressType.IPv4);
   int rank(String name) {
     final n = name.toLowerCase();
-    if (RegExp('^(ap|swlan|softap|wlan|en|bridge|wl)').hasMatch(n)) return 0;
-    if (RegExp('^(rmnet|ccmni|pdp|tun|dummy|v4-)').hasMatch(n)) return 2;
-    return 1;
+    if (RegExp('^(ap|swlan|softap|bridge)').hasMatch(n)) return 0;
+    if (RegExp('^(wlan|en|wl)').hasMatch(n)) return 1;
+    if (RegExp('^(rmnet|ccmni|pdp|tun|dummy|v4-)').hasMatch(n)) return 3;
+    return 2;
   }
 
-  final sorted = all.where((i) => rank(i.name) < 2).toList()
+  final sorted = all.where((i) => rank(i.name) < 3).toList()
     ..sort((a, b) => rank(a.name).compareTo(rank(b.name)));
   return [
     for (final i in sorted)

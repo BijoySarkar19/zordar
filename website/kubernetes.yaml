@@ -25,7 +25,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: web
-          image: bijoysarkar19/zordar-website:0.2.0
+          image: bijoysarkar19/zordar-website:0.3.0
           imagePullPolicy: IfNotPresent
           ports:
             - { name: http, containerPort: 8080 }

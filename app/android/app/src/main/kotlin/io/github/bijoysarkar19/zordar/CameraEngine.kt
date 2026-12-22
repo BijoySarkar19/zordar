@@ -135,6 +135,7 @@ class CameraEngine(
         effect = null
         video = null
         plan = wanted
+        broken = false
         val pair = frontAndBack(p)
         var facts: Map<String, Any?> = emptyMap()
 
@@ -277,11 +278,19 @@ class CameraEngine(
 
     private fun angle(size: Float, focal: Float) = Math.toDegrees(2.0 * atan(size / (2.0 * focal)))
 
+    /** The detector could not start. Trying again for each picture would not help. */
+    @Volatile private var broken = false
+
     private fun guarded(image: ImageProxy, run: (ImageProxy) -> Unit) {
         try {
-            run(image)
+            if (!broken) run(image)
         } catch (e: Exception) {
             Log.w(TAG, "frame skipped", e)
+        } catch (e: LinkageError) {
+            // Part of a library is missing on this phone. Say so instead of closing the game.
+            Log.e(TAG, "detector failed", e)
+            broken = true
+            emit(mapOf("t" to "broken"))
         } finally {
             image.close()
         }

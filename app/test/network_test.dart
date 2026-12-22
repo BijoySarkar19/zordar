@@ -11,6 +11,7 @@ import 'package:zordar/net/host_server.dart';
 import 'package:zordar/net/join_code.dart';
 import 'package:zordar/net/protocol.dart';
 import 'package:zordar/net/secure_link.dart';
+import 'package:zordar/net/typed_code.dart';
 import 'package:zordar/rules/game_rules.dart';
 import 'package:zordar/rules/teams.dart';
 
@@ -119,6 +120,58 @@ void main() {
     });
   });
 
+  group('the code to type', () {
+    test('survives a round trip, however it is typed', () async {
+      for (var i = 0; i < 200; i++) {
+        final secret = TypedCode.newSecret();
+        final c = TypedCode.of(
+          '192.168.43.$i',
+          TypedCode.firstPort + i % 16,
+          secret,
+        )!;
+        expect(
+          c.text,
+          matches(r'^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$'),
+        );
+        final messy = c.text
+            .toLowerCase()
+            .replaceAll('-', ' ')
+            .replaceAll('0', 'o');
+        final back = TypedCode.read(messy)!;
+        expect([back.host, back.port, back.secret], [c.host, c.port, secret]);
+      }
+    });
+
+    test('notices a wrong letter and swapped letters', () {
+      final text = TypedCode.of(
+        '10.0.5.7',
+        TypedCode.firstPort + 3,
+        123456789012,
+      )!.text;
+      final s = text.replaceAll('-', '');
+      var missed = 0, tried = 0;
+      for (var i = 0; i < 12; i++) {
+        for (final l in 'ABCDEFGHJKMNPQRSTVWXYZ0123456789'.split('')) {
+          if (l == s[i]) continue;
+          tried++;
+          if (TypedCode.read(s.replaceRange(i, i + 1, l)) != null) missed++;
+        }
+      }
+      expect(missed / tried, lessThan(.12));
+      expect(TypedCode.read('ABCD'), isNull);
+      expect(TypedCode.read(''), isNull);
+    });
+
+    test("finds the host on the guest's own network only", () async {
+      final c = TypedCode.of('192.168.43.1', TypedCode.firstPort, 42)!;
+      expect((await c.open(['192.168.43.77']))!.addresses, ['192.168.43.1']);
+      expect(await c.open([]), isNull);
+      expect(await c.open(['8.8.8.8']), isNull);
+      final hall = TypedCode.of('10.20.19.200', TypedCode.firstPort, 42)!;
+      expect((await hall.open(['10.20.17.3']))!.addresses, ['10.20.19.200']);
+    });
+  });
+
   group('over real sockets', () {
     late HostSession session;
     late HostServer server;
@@ -156,6 +209,25 @@ void main() {
       expect((await hit)['damage'], 100);
       await until(() => b.state == LifeState.eliminated);
       await until(() => a.teamScores[a.myTeam] == 1);
+    });
+
+    test('a typed code joins the match', () async {
+      final text = TypedCode.read(
+        (await server.code())?.typed ?? 'the test computer has no network',
+      );
+      if (text == null) return markTestSkipped('No network on this computer');
+      final link = await connectToHost(
+        JoinCode(
+          addresses: const ['127.0.0.1'],
+          port: text.port,
+          key: (await text.open(['127.0.0.9']))!.key,
+        ),
+      );
+      final p = PlayerSession(link, rules)
+        ..hello(name: 'Tara', colour: 1, kit: const [Gun.sniper, Gun.smg]);
+      addTearDown(p.dispose);
+      await until(() => p.phase == PlayerPhase.lobby);
+      expect(session.seats, hasLength(1));
     });
 
     test('the wrong key gets nowhere', () async {
