@@ -24,11 +24,19 @@ git commit -m "Fix short description"
 git push origin fix-short-description
 ```
 
-Setup steps for the app will be added with the first code.
+To work on the app, install [Flutter 3.32.5](https://docs.flutter.dev/get-started/install) and Android Studio, connect a phone with USB debugging on, then:
+
+```bash
+cd app
+flutter pub get
+flutter run
+```
+
+Before you open a pull request, run `dart format lib test`, `flutter analyze` and `flutter test` in the `app` folder.
 
 ## What happens next
 
-An automatic check looks for broken links, damaged images and files that are too large. Then a maintainer reviews your work. They may ask for changes, which is normal and not a rejection.
+Automatic checks look for broken links, damaged images and files that are too large. They also test the app and build an APK. Then a maintainer reviews your work. They may ask for changes, which is normal and not a rejection.
 
 ## Ways to help without code
 
