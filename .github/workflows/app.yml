@@ -59,7 +59,7 @@ jobs:
         with:
           path: /home/runner/.android/debug.keystore
           key: test-app-key-1
-      - run: flutter build apk --release --target-platform android-arm,android-arm64
+      - run: bash ../scripts/build_apk.sh --release --target-platform android-arm,android-arm64
         env:
           ANDROID_USER_HOME: /home/runner/.android
       - name: Check the size limit
@@ -110,12 +110,10 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - run: flutter pub get --enforce-lockfile
         working-directory: app
-      - run: flutter build apk --debug --target-platform android-x64 --target integration_test/phone_test.dart
-        working-directory: app
+      - run: bash scripts/build_apk.sh --debug --target-platform android-x64 --target integration_test/phone_test.dart
       # The released app is built differently, and has crashed where the debug
       # app did not. So the same tests run on both.
-      - run: flutter build apk --release --target-platform android-x64 --target integration_test/phone_test.dart
-        working-directory: app
+      - run: bash scripts/build_apk.sh --release --target-platform android-x64 --target integration_test/phone_test.dart
         env:
           ZORDAR_EMULATOR: "true"
       - uses: reactivecircus/android-emulator-runner@v2
