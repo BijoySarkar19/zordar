@@ -513,11 +513,7 @@ class _Ending extends StatelessWidget {
           children: [
             _MatchScreenState._say(title, 17, colour: Z.amber),
             const SizedBox(height: 2),
-            _MatchScreenState._say(
-              '$text The match ends in',
-              14,
-              plain: true,
-            ),
+            _MatchScreenState._say('$text The match ends in', 14, plain: true),
             TweenAnimationBuilder<double>(
               key: ValueKey(left),
               tween: Tween(begin: calm ? 1 : 1.35, end: 1),
