@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in ZORDAR does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Host a match
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and system version
+      placeholder: Samsung Galaxy S24 FE, Android 16
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ZORDAR version
+  - type: input
+    id: match
+    attributes:
+      label: Players, mode and connection
+      placeholder: 4 players, Duo, hotspot
+  - type: dropdown
+    id: light
+    attributes:
+      label: Room light
+      options: [Bright, Normal, Dark, Outdoors, Does not matter]
+  - type: markdown
+    attributes:
+      value: Please don't attach recordings of people who haven't agreed to it.

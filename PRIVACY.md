@@ -1,0 +1,59 @@
+# Privacy policy
+
+Last updated: 22 December 2026
+
+This policy covers the official ZORDAR app and website. The app is still in development, so this describes how the first release will work. We will update it before release if anything changes.
+
+## The short version
+
+- There is no account and no sign-up.
+- Camera video and location are never uploaded to us or to anyone on the internet.
+- The app has no ads and no analytics.
+
+## What the app uses
+
+| What | Why | Where it goes | How long it is kept |
+| --- | --- | --- | --- |
+| Back camera | To aim and detect hits | Stays on your phone | Not saved, unless you record |
+| Front camera | To show your reaction when you are hit, only if you turn this on | Sent to the attacker's phone over the local network | Deleted after it plays |
+| Outfit scan | To tell players apart during a match | Shared with phones in the same match | Deleted when the match ends |
+| Motion sensors | To know which way the phone points | Shared with phones in the same match | Not saved |
+| Location (GPS) | To show players on the match map | Shared over the local network with the host and teammates. Opponents receive it only if the host turns that on, and everyone is told before the match | Deleted when the match ends |
+| Nickname | To show who is playing | Shared with phones in the same match | Kept on your phone until you change it |
+| Local network | To connect players | Phones in the same match | Not saved |
+| Microphone | To add your voice to recordings, only if you turn this on | Stays on your phone | Saved in the recording |
+
+The outfit scan looks at clothing colours. It is not used to recognise faces or to identify anyone outside the match.
+
+## Recordings
+
+If you press record, the app saves a video to your gallery. It may show other people. Everyone in the match sees a sign while someone is recording. A player's face reaction is included only if that player allows it.
+
+Once a video is in your gallery, you control it. Ask people before you share a video that shows them.
+
+## Children
+
+We do not knowingly collect personal information from anyone, including children. A parent or guardian should decide whether a child may play and be filmed.
+
+## The website
+
+The website uses Vercel Web Analytics to count visits. It does not use third-party cookies to do this. Vercel may record the page, the referring site, the approximate location, and the type of device and browser. See [Vercel's explanation](https://vercel.com/docs/analytics/privacy-policy).
+
+If we ever add optional cookies, we will ask for your consent first.
+
+Downloads come from GitHub, which has its own [privacy statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement).
+
+## Your choices
+
+- Turn off camera, microphone or local network access in your phone's settings. The game cannot work without the back camera and the local network.
+- Leave the front camera off, or turn it off during a match. Your face is then never captured or sent.
+- Turn off location. You can still play, but your place on the map will be less accurate or missing.
+- Delete the app to remove the settings stored in it. Recordings stay in your gallery until you delete them.
+
+## Modified versions
+
+ZORDAR is open source, so other people can publish changed versions. This policy covers only the official release.
+
+## Questions
+
+Open an issue in this repository. Issues are public, so do not include private information.

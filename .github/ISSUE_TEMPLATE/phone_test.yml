@@ -1,0 +1,34 @@
+name: Phone test
+description: Tell us how your phone or tablet performs
+labels: [phone test]
+body:
+  - type: input
+    id: phone
+    attributes:
+      label: Phone or tablet model
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Android or iOS version
+    validations:
+      required: true
+  - type: dropdown
+    id: memory
+    attributes:
+      label: Memory (RAM)
+      options: [2 GB, 3 GB, 4 GB, 6 GB, 8 GB or more, Not sure]
+    validations:
+      required: true
+  - type: input
+    id: hotspot
+    attributes:
+      label: How many guests does your hotspot allow?
+      description: Look in your phone's hotspot settings.
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you test, and how did it go?
+    validations:
+      required: true

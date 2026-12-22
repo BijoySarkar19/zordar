@@ -1,0 +1,61 @@
+# Website specification
+
+Two free Vercel sites, because there is no paid domain. Check that both names are free first.
+
+| Site | Address | Job |
+| --- | --- | --- |
+| Landing page | `zordar.vercel.app` | Explain the game and get people to download or contribute |
+| Download page | `zordar-app.vercel.app` | Install steps and the newest version |
+
+The landing page is built, in `website/landing`. Build the download page in `website/app`. Use plain, fast pages that work without JavaScript where possible. If a domain is bought later, move them to the main domain and an `app` subdomain.
+
+## Landing page
+
+1. Name, "Your house is the arena.", a download button and the animated preview
+2. How to play, in four steps
+3. Match screen, grenades, map and face reactions
+4. Modes, up to 12 players
+5. Safety and privacy, in plain words
+6. Contribute, with a link to good first issues
+7. Questions, the same as in the README
+8. Footer: terms, privacy, safety, licence and GitHub
+
+Until the first release, the button says "Follow on GitHub", not "Download".
+
+## Motion and sound on the landing page
+
+- Visitors tap players in the house to fire, hear each gun, and throw a grenade with a 5-second countdown.
+- Sounds are made in the browser. Nothing plays until the visitor taps, and a button turns sound off.
+- Movement stops for visitors who ask their device for reduced motion.
+
+## Download page
+
+- One button to the newest `ZORDAR.apk`, with version, size and date from GitHub Releases
+- Steps to install an APK, with pictures, including Android's warning about apps from outside the store
+- Supported devices, and an honest note about iPhone and iPad
+- A checksum, so people can verify the file
+
+## Search
+
+- One clear title and description for each page
+- `sitemap.xml`, `robots.txt` and canonical addresses
+- `VideoGame` and `FAQPage` structured data that match what the page shows
+- Link preview tags using `assets/brand/preview-1280x640.png`
+- Descriptive text for every image, real headings and fast loading
+- Add both sites to Google Search Console after launch and submit the sitemap
+
+Do not use another game's name to attract visitors.
+
+## Analytics and consent
+
+- Use Vercel Web Analytics on the website only.
+- Count page views, and presses of Download and Contribute if the free plan allows it.
+- Build a consent banner, but keep it off while there are no optional cookies. If one is added, load nothing optional until the visitor accepts, make Decline as easy as Accept, and let them change their mind.
+
+## Checks before publishing
+
+- Works at 360 pixels wide and on a tablet
+- Works with a keyboard and a screen reader
+- Lighthouse scores of 90 or more for performance, accessibility, best practices and search
+- No broken links
+- Terms, privacy and safety match the files in this repository

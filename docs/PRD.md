@@ -1,0 +1,180 @@
+# Product requirements
+
+ZORDAR is a free, open-source phone game that turns real rooms into a team deathmatch arena for up to 12 friends. This page is the source of truth for the rules. To change a rule, open a **Feature idea** issue first.
+
+Numbers are also in [game_rules.json](game_rules.json), for the code to load. The [technical specification](TECH_SPEC.md) says how it is built.
+
+## Who it is for
+
+Groups of 2 to 12 friends who want to play in person, with the phones they already have. Players must be at least 13, with a parent's permission if under 18.
+
+## Home screen
+
+The whole game runs in landscape, from Home to results, and turns either way up. Everything can be reached from Home in one tap. The [working design](../design/home-screen.html) shows the look and motion.
+
+| On Home | What it opens |
+| --- | --- |
+| Solo, Duo or Squad | Sets the mode without leaving Home |
+| Host | Mode, arena, match time, opponents on the map and score limit, then the lobby |
+| Join | The code scanner |
+| Your kit | Choose two guns, with one in hand and one on the shoulder |
+| Buttons | The button editor |
+| Practice | Target practice for 15 seconds, which anyone can skip |
+| Videos | Matches recorded on this phone |
+| Scores | Results kept on this phone |
+| Safety | The safety rules |
+| Help | How to play, and how to contribute |
+| Settings | Sound, graphics, controls, match buttons, front camera and motion |
+| Profile | Nickname and colour. There is no account |
+
+## First launch
+
+1. Choose a nickname and colour.
+2. Allow the camera, with a plain explanation.
+3. Choose whether to share face reactions.
+4. Read the safety rules and tap OK.
+5. Practise, or skip.
+6. Adjust the buttons, or skip.
+7. Host or join a match.
+
+## Motion
+
+Movement is smooth across the whole game: panels slide up, lists arrive one item after another, players pop into the lobby and buttons react to every touch.
+
+- Motion never delays a shot, a hit or a warning.
+- It gets simpler on weak phones, and when the phone or player asks for reduced motion.
+
+## Match
+
+Every mode is a respawn deathmatch. The host picks the arena and a match time of 5, 10 (recommended), 15, 20 or 30 minutes. A score limit is optional and starts at 30.
+
+| Mode | Teams | Players |
+| --- | --- | --- |
+| Solo | Everyone for themselves | 2 to 12 |
+| Duo | Up to 6 teams of 2 | 4 to 12 |
+| Squad | 2 or 3 squads of up to 4 | 4 to 12 |
+
+- **Arenas:** one room, whole house or outdoors.
+- **Respawn:** 5 seconds out, then 3 seconds of protection.
+- **Joining:** connect to the host's Wi-Fi or hotspot, scan the code and type a nickname. There is no sign-up.
+- **Results:** eliminations, deaths, accuracy, damage and best player.
+
+## Damage
+
+Each player has 100 health. The same values apply to everyone, and both players see the same number. Nothing can be bought or upgraded.
+
+| Gun | Head | Body | Arm or leg |
+| --- | --- | --- | --- |
+| Rifle | 50 | 25 | 15 |
+| SMG | 30 | 15 | 10 |
+| Shotgun, close range | 60 | 45 | 20 |
+| Sniper | 100 | 70 | 40 |
+
+These are starting values, to be tuned in playtests.
+
+## Guns
+
+Each player chooses two guns before the match. One is in hand, one is on the shoulder, and a button swaps them. The choice is locked until the match ends.
+
+## Grenades
+
+Each life starts with one grenade.
+
+| Distance from the blast | Damage |
+| --- | --- |
+| Up to 1.5 metres | 80 |
+| 1.5 to 4 metres | 50 |
+| Beyond 4 metres | 0 |
+
+1. The player taps the grenade button and aims at the floor. The pin sound plays and a 5-second countdown starts at the top of their screen.
+2. They can cancel at any time before throwing, and keep the grenade.
+3. Once it is thrown, nearby players see a marker with its direction and distance, and hear ticking that speeds up.
+4. It goes off when the countdown ends. If it was not thrown, it goes off in the player's hand.
+
+A blast can hurt opponents and the thrower, but not teammates.
+
+## Healing
+
+Each life starts with two heals. A heal takes 3 seconds and restores 30 health, up to 100. The player cannot shoot while healing, and opponents can still hit them. Cancelling keeps the heal and adds no health.
+
+## Pickups
+
+A living player can aim at an eliminated player up close and take one gun, plus unused heals and grenades. The limit is 4 heals and 3 grenades. Picked-up items are lost on elimination, and everyone respawns with their starting kit.
+
+## Match screen
+
+Everything is small, see-through and near the edges, with no filled boxes. A thin dark shadow keeps it readable.
+
+- **Body image:** head, body, arms and legs are marked separately. White means no damage, yellow light and red heavy. Health is shown out of 100.
+- **Hit message:** attacker's name, gun icon and damage.
+- **Buttons:** see Button editor. Volume-button firing is optional.
+- **Always visible:** Step out and safety warnings cannot be made fully invisible.
+
+## Button editor
+
+Open it from Buttons on Home, or from Settings. It shows the match screen with all 16 buttons and displays in place.
+
+- **Move:** drag anything to any place. It cannot leave the screen.
+- **Size and transparency:** tap an item, then use the sliders. Step out stops at 60% transparent.
+- **Layouts:** 3 saved layouts, kept on the phone.
+- **Use for all:** copies the size and transparency to everything.
+- **Mirror:** swaps left and right, for left-handed players.
+- **Reset:** puts the current layout back to the start.
+- **Overlaps:** items that touch turn red, and the panel names the other item. Players can still save.
+- **Hide:** shrinks the panel so the whole screen is visible.
+
+The editor cannot be opened while a match is being played.
+
+## Live map
+
+| On the map | Look | When it shows |
+| --- | --- | --- |
+| You | White arrow | Always |
+| Your team | Blue dots | Always, in Duo and Squad |
+| Opponents | A colour and shape for each team; all red in Solo | Only if the host turns it on |
+| Eliminated player | Grey cross | Until respawn |
+| Arena edge | White dashed line | Always |
+
+Outdoors, positions come from GPS. Indoors, GPS can be wrong by more than a room, so the game adds step counting and compass direction. Indoor positions are approximate.
+
+## Warnings
+
+A warning appears only on the affected player's phone, with an OK button. The match continues for everyone, and there is no pause. A player who needs a break can tap Step out.
+
+## Face reactions
+
+A small camera button turns the front camera on or off at any time. It is off at first.
+
+| Front camera | Face box | Your face |
+| --- | --- | --- |
+| On | Shown. It shows you, then switches to the player you hit if they are sharing too | Sent to players who hit you |
+| Off | Hidden completely, leaving no empty box | Never captured or sent |
+
+ Phones that cannot run both cameras show it only on eliminations.
+
+## Recording
+
+A record button saves gameplay as a full HD MP4 to the gallery. Everyone sees a sign while someone records. Phones that cannot keep up drop to 720p, and recording may be off on 2 GB phones.
+
+## Devices
+
+- Android 8 or later, with 2 GB of memory and about 500 MB of it free
+- Phones and tablets, from one file under 50 MB
+- Low, Medium and High graphics, chosen automatically. Low must hold 30 frames per second
+- The same code builds for iPhone and iPad
+
+## Speed targets
+
+| Moment | Target |
+| --- | --- |
+| Attacker sees the shot effect | Under 50 ms |
+| Hit player sees the damage | Under 150 ms |
+| Attacker sees the face reaction | Under 1 second |
+
+## Known hard problems
+
+- Telling 12 players apart, especially in similar clothes
+- Dark rooms
+- Indoor positions for the map and grenades. The game cannot see walls
+- Heat and memory on low-cost phones
+- Hotspots that allow only a few guests

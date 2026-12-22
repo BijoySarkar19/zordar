@@ -1,0 +1,39 @@
+# Flutter and Dart
+.dart_tool/
+.flutter-plugins*
+.packages
+build/
+
+# Android
+.gradle/
+local.properties
+*.apk
+*.aab
+
+# iOS
+Pods/
+DerivedData/
+*.ipa
+
+# Website
+node_modules/
+.next/
+.vercel/
+
+# Secrets and signing files
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
+
+# Editors and systems
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+__pycache__/
