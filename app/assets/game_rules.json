@@ -1,0 +1,34 @@
+{
+  "players": { "min": 2, "max": 12 },
+  "modes": {
+    "solo": { "teamSize": 1, "minPlayers": 2, "maxTeams": 12 },
+    "duo": { "teamSize": 2, "minPlayers": 4, "maxTeams": 6 },
+    "squad": { "teamSize": 4, "minPlayers": 4, "maxTeams": 3 }
+  },
+  "arenas": ["room", "house", "outdoors"],
+  "matchMinutes": { "options": [5, 10, 15, 20, 30], "recommended": 10 },
+  "scoreLimit": { "enabledAtFirst": false, "default": 30 },
+  "health": 100,
+  "respawn": { "waitSeconds": 5, "protectionSeconds": 3 },
+  "damage": {
+    "rifle": { "head": 50, "body": 25, "limb": 15 },
+    "smg": { "head": 30, "body": 15, "limb": 10 },
+    "shotgun": { "head": 60, "body": 45, "limb": 20 },
+    "sniper": { "head": 100, "body": 70, "limb": 40 }
+  },
+  "loadout": { "guns": 2, "grenades": 1, "heals": 2 },
+  "carryLimit": { "guns": 2, "grenades": 3, "heals": 4 },
+  "grenade": {
+    "countdownSeconds": 5,
+    "innerRadiusMetres": 1.5,
+    "innerDamage": 80,
+    "outerRadiusMetres": 4,
+    "outerDamage": 50,
+    "hurtsThrower": true,
+    "hurtsTeammates": false
+  },
+  "heal": { "amount": 30, "seconds": 3, "canShoot": false, "hitCancels": false },
+  "layouts": 3,
+  "buttonEditor": { "sizePercent": [60, 160], "maxTransparencyPercent": 95, "stepOutMaxTransparencyPercent": 60 },
+  "practiceSeconds": 15
+}
