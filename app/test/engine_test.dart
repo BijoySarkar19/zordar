@@ -29,12 +29,12 @@ void main() {
   test('a body shot takes the damage in the rules, and both are told', () {
     final e = duel();
     final out = e.handle('a', shotAt(4, 5), 2000);
-    expect(e.fighters['b']!.health, 75);
+    expect(e.fighters['b']!.health, 80);
     for (final id in ['a', 'b']) {
       final hit = to(out, id).of('hit').single;
-      expect([hit['damage'], hit['health']], [25, 75]);
+      expect([hit['damage'], hit['health']], [20, 80]);
     }
-    expect(e.fighters['b']!.hurt[BodyPart.body], 25);
+    expect(e.fighters['b']!.hurt[BodyPart.body], 20);
   });
 
   test('a miss uses a bullet but does no harm', () {
@@ -57,7 +57,7 @@ void main() {
     e.handle('a', shotAt(4, 5), 2000);
     e.handle('a', shotAt(4, 5), 2050);
     e.handle('a', shotAt(4, 5), 2100);
-    expect(e.fighters['b']!.health, 75);
+    expect(e.fighters['b']!.health, 80);
   });
 
   test('nobody can fire before the start', () {
@@ -69,6 +69,8 @@ void main() {
     final e = duel();
     final b = e.fighters['b']!;
     e.handle('a', shotAt(4, 5, part: 'head'), 2000);
+    e.handle('a', shotAt(4, 5, part: 'head'), 2500);
+    expect(b.state, LifeState.alive);
     e.handle('a', shotAt(4, 5, part: 'head'), 3000);
     expect(b.state, LifeState.eliminated);
     expect([b.deaths, e.fighters['a']!.kills], [1, 1]);
@@ -146,7 +148,7 @@ void main() {
     final e = duel();
     e.handle('a', {'t': 'swap'}, 2000);
     e.handle('a', shotAt(4, 5), 2100);
-    expect(e.fighters['b']!.health, 30);
+    expect(e.fighters['b']!.health, 50);
   });
 
   group('healing', () {
@@ -176,10 +178,10 @@ void main() {
       e.handle('b', shotAt(0, 1), 2500);
       expect(e.fighters['a']!.health, 100);
       e.handle('a', shotAt(4, 5), 2600);
-      expect(b.health, 15);
+      expect(b.health, 20);
       expect(b.state, LifeState.healing);
       e.tick(5000);
-      expect(b.health, 45);
+      expect(b.health, 50);
     });
 
     test('is refused at full health', () {
@@ -380,6 +382,7 @@ void main() {
     test('comes when the time is up, and nobody can act after it', () {
       final e = duel(settings: const MatchSettings(minutes: 5));
       e.handle('a', shotAt(4, 5, part: 'head'), 2000);
+      e.handle('a', shotAt(4, 5, part: 'head'), 2500);
       e.handle('a', shotAt(4, 5, part: 'head'), 3000);
       final out = e.tick(1000 + 5 * 60000);
       final end = to(out, 'a').of('end').single;

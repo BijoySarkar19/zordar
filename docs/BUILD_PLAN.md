@@ -56,7 +56,7 @@ Build in this order, with a pull request for each:
 ## Phase 5: Website
 
 - [x] Landing page, in `website/landing`
-- [ ] Landing page live on Vercel
+- [x] Landing page live on Vercel
 - [x] Download page from [WEBSITE.md](WEBSITE.md)
 
 **Check:** someone new installs the game without help.

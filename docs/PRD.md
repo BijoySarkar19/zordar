@@ -56,7 +56,8 @@ Every mode is a respawn deathmatch. The host picks the arena and a match time of
 
 - **Arenas:** one room, whole house or outdoors.
 - **Respawn:** 5 seconds out, then 3 seconds of protection.
-- **Joining:** connect to the host's Wi-Fi or hotspot, scan the host's code or type it, and choose a nickname. There is no sign-up.
+- **Joining:** everyone joins the same way, in every mode: connect to the host's Wi-Fi or hotspot, then scan the host's code or type it, and choose a nickname. There is one code for the whole match, no team codes and no sign-up.
+- **Teams:** in Duo and Squad, players are put into random teams as they join. Only the host can change them, by moving a player, swapping two, or shuffling everyone, and only before the match starts.
 - **Lost connection:** if the host's phone or its connection is gone, every guest sees a 10-second countdown while the phone tries to connect again. Then the match ends with the last scores. A guest who drops out keeps their place for the same 10 seconds.
 - **Results:** eliminations, deaths, accuracy, damage and best player.
 
@@ -66,12 +67,12 @@ Each player has 100 health. The same values apply to everyone, and both players 
 
 | Gun | Head | Body | Arm or leg |
 | --- | --- | --- | --- |
-| Rifle | 50 | 25 | 15 |
-| SMG | 30 | 15 | 10 |
-| Shotgun, close range | 60 | 45 | 20 |
-| Sniper | 100 | 70 | 40 |
+| Rifle | 40 | 20 | 10 |
+| SMG | 30 | 15 | 5 |
+| Shotgun, close range | 50 | 30 | 20 |
+| Sniper | 70 | 50 | 30 |
 
-These are starting values, to be tuned in playtests.
+No single shot eliminates a player with full health. These are starting values, to be tuned in playtests.
 
 ## Guns
 

@@ -79,12 +79,12 @@ class HudData {
     ],
     noteName: 'Rohan',
     noteGun: 'rifle',
-    noteDamage: 25,
+    noteDamage: 20,
     time: '09:42',
     mine: 18,
     best: 14,
     health: 60,
-    hurt: {BodyPart.body: 25, BodyPart.leftArm: 15},
+    hurt: {BodyPart.body: 40, BodyPart.leftArm: 10},
     sharing: true,
   );
 

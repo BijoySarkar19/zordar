@@ -5,6 +5,11 @@
 <h1 align="center">ZORDAR: open-source AR laser tag for Android</h1>
 
 <p align="center">
+  <strong><a href="https://zordar-game.vercel.app">zordar-game.vercel.app</a></strong><br>
+  See it in action and <a href="https://zordar-game.vercel.app/download">download the test version</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/BijoySarkar19/zordar/actions/workflows/checks.yml"><img src="https://github.com/BijoySarkar19/zordar/actions/workflows/checks.yml/badge.svg" alt="Project checks"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-Apache%202.0-2A47FF" alt="Code licence: Apache 2.0"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/pull%20requests-welcome-FF6A2B" alt="Pull requests welcome"></a>
@@ -20,7 +25,7 @@
 
 **ZORDAR** (Zone Of Real Duels in Augmented Reality) is a free, open-source laser tag game for Android phones and tablets. Your phone is the blaster and your house is the arena. Point the back camera at a friend, fire, and the hit lands on their screen. It works offline over Wi-Fi or a hotspot, with no vests, no sensors and no sign-up.
 
-> **Status: ready for its first phone tests.** The game is written, but nobody has played it on real phones yet, so there is no download. Star the repository to follow along, or [help us build it](#help-build-it).
+> **Status: early test version.** You can [download it](https://zordar-game.vercel.app/download) for Android, but it can still have faults and is still being tested on real phones. Tell us what goes wrong, or [help us build it](#help-build-it).
 
 ## How to play
 
@@ -180,7 +185,7 @@ Very dark rooms are hard for the camera and unsafe for players. Keep the lights 
 <details>
 <summary><b>When can I download it?</b></summary>
 <br>
-After the hit test and core match phases pass their checks. The <a href="ROADMAP.md">roadmap</a> shows progress. We don't promise dates.
+Now, as an early test version for Android, from <a href="https://zordar-game.vercel.app/download">zordar-game.vercel.app/download</a>. The <a href="ROADMAP.md">roadmap</a> shows what is left before the first finished release.
 </details>
 
 ## Play safely

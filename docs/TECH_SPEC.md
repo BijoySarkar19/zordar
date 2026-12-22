@@ -58,7 +58,7 @@ Encrypt match traffic with a key made from the match key. Check the size and con
 | Message | From | To | Contents |
 | --- | --- | --- | --- |
 | `hello` | Player | Host | Nickname, avatar, guns, version |
-| `lobby` | Host | All | Players, teams and settings |
+| `lobby` | Host | All | Players, teams and settings. Only the host's own screen can change a team |
 | `outfit` | Player | Host, then all | Small colour description, deleted after the match |
 | `start` | Host | All | Start time and rules |
 | `shot` | Player | Host | Gun, hit area, outfit match, direction, time |

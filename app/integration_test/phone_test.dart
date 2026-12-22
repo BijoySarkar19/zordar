@@ -182,6 +182,8 @@ void main() {
     expect(c.cameraProblem, isNull);
     await until(() => guest.state.name == 'alive' && guest.canFire);
     guest.fire(part: BodyPart.head);
+    await until(() => c.session.health < 100 && guest.canFire);
+    guest.fire(part: BodyPart.head);
     await until(() => c.session.health == 0);
     c.host!.endMatch();
     await until(() => guest.result != null);

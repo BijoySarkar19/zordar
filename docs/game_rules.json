@@ -12,10 +12,10 @@
   "respawn": { "waitSeconds": 5, "protectionSeconds": 3 },
   "connectionLost": { "endSeconds": 10 },
   "damage": {
-    "rifle": { "head": 50, "body": 25, "limb": 15 },
-    "smg": { "head": 30, "body": 15, "limb": 10 },
-    "shotgun": { "head": 60, "body": 45, "limb": 20 },
-    "sniper": { "head": 100, "body": 70, "limb": 40 }
+    "rifle": { "head": 40, "body": 20, "limb": 10 },
+    "smg": { "head": 30, "body": 15, "limb": 5 },
+    "shotgun": { "head": 50, "body": 30, "limb": 20 },
+    "sniper": { "head": 70, "body": 50, "limb": 30 }
   },
   "loadout": { "guns": 2, "grenades": 1, "heals": 2 },
   "carryLimit": { "guns": 2, "grenades": 3, "heals": 4 },

@@ -293,13 +293,13 @@ void main() {
     await live(t, 150);
     expect(phone.sounds, contains('rifle'));
     expect(c.session.ammo.first, 23);
-    expect(rohan.health, 75, reason: 'the host gave body damage');
-    expect(game.log.shots.single.damage, 25);
+    expect(rohan.health, 80, reason: 'the host gave body damage');
+    expect(game.log.shots.single.damage, 20);
     await shoot(t, 'match-hit');
 
     rohan.fire(part: BodyPart.body);
     await live(t, 200);
-    expect(c.session.health, 30);
+    expect(c.session.health, 50);
     await shoot(t, 'match-hurt');
 
     await t.tap(find.bySemanticsLabel(RegExp('^Grenade')));
@@ -400,6 +400,48 @@ void main() {
     await live(t, 4500);
     expect(c.session.phase, PlayerPhase.results);
     expect(c.session.result!.why, 'hostLeft');
+    nav.pop();
+    await wait(t, 3000);
+  });
+
+  testWidgets('a guest sees the teams but cannot change them', (t) async {
+    final game = newGame();
+    await open(t, game, sizes['small phone'] ?? sizes['phone']!);
+    late HostServer server;
+    late MatchController c;
+    final host = HostSession(rules, const MatchSettings(mode: GameMode.duo))
+      ..run();
+    await t.runAsync(() async {
+      server = await HostServer.start(host);
+      for (final n in ['Rohan', 'Meera', 'Kabir']) {
+        final (a, b) = LocalLink.pair();
+        host.connect(a);
+        PlayerSession(
+          b,
+          rules,
+        ).hello(name: n, colour: 0, kit: const [Gun.rifle, Gun.smg]);
+      }
+      c = await MatchController.asGuest(
+        game,
+        JoinCode(addresses: ['127.0.0.1'], port: server.port, key: server.key),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    });
+    final nav = t.state<NavigatorState>(find.byType(Navigator));
+    unawaited(nav.push(FadeRoute<void>((_) => MatchFlow(c))));
+    await live(t, 900);
+    await shoot(t, 'lobby-guest');
+    expect(find.textContaining('Only the host can change'), findsOneWidget);
+    expect(find.text('Shuffle'), findsNothing);
+    List<int> teams() => [for (final s in host.seats.values) s.team];
+    final before = teams();
+    for (final what in ['Team 1', 'Team 2', 'Meera']) {
+      await t.ensureVisible(find.text(what));
+      await t.tap(find.text(what), warnIfMissed: false);
+      await live(t, 100);
+    }
+    expect(teams(), before);
+    await t.runAsync(() => server.stop());
     nav.pop();
     await wait(t, 3000);
   });
@@ -537,7 +579,7 @@ void main() {
     await wait(t, 3000);
   });
 
-  testWidgets('squads can be chosen in the lobby', (t) async {
+  testWidgets('only the host moves players between squads', (t) async {
     final game = newGame();
     await open(t, game, sizes['phone']!);
     late MatchController c;
@@ -561,12 +603,35 @@ void main() {
     unawaited(nav.push(FadeRoute<void>((_) => MatchFlow(c))));
     await live(t, 1000);
     await shoot(t, 'lobby-squad');
-    final team = c.session.myTeam;
-    others[1].pickTeam(2);
-    await live(t, 200);
+    int team(String name) =>
+        c.session.players.firstWhere((p) => p.name == name).team;
+    final from = team('Meera');
+    await t.ensureVisible(find.text('Meera'));
+    await t.tap(find.text('Meera'));
+    await live(t, 300);
+    expect(find.textContaining('Moving Meera'), findsOneWidget);
+    await t.ensureVisible(find.text('Team 3'));
+    await live(t, 100);
+    await shoot(t, 'lobby-moving');
     await t.tap(find.text('Team 3'));
     await live(t, 300);
-    expect(c.session.myTeam, isNot(team));
+    expect(team('Meera'), 2);
+
+    // Tapping two players in different teams swaps them.
+    final other = c.session.players.firstWhere((p) => p.team == from);
+    await t.ensureVisible(find.text('Meera'));
+    await t.tap(find.text('Meera'));
+    await live(t, 200);
+    await t.ensureVisible(find.text(other.name));
+    await t.tap(find.text(other.name));
+    await live(t, 300);
+    expect([team('Meera'), team(other.name)], [from, 2]);
+    expect(find.textContaining('Tap a player to move'), findsOneWidget);
+
+    await t.ensureVisible(find.text('Shuffle'));
+    await t.tap(find.text('Shuffle'));
+    await live(t, 300);
+    expect(c.session.players.map((p) => p.team).toSet(), {0, 1});
     expect(c.host!.phase, HostPhase.lobby);
     nav.pop();
     await live(t, 700);

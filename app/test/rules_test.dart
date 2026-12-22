@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zordar/rules/game_rules.dart';
@@ -78,6 +79,39 @@ void main() {
         final t = Teams.assign(rules, GameMode.squad, ids(players));
         expect(t.values.toSet().length, teams, reason: '$players players');
         expect(Teams.problem(rules, GameMode.squad, t), isNull);
+      }
+    });
+
+    test('the order is random', () {
+      final seen = {
+        for (var i = 0; i < 40; i++)
+          Teams.assign(
+            rules,
+            GameMode.duo,
+            ids(4),
+            Random(i),
+          ).entries.where((e) => e.value == 0).map((e) => e.key).toSet().join(),
+      };
+      expect(seen.length, greaterThan(3));
+    });
+
+    test('one more player fits without moving the others', () {
+      expect(Teams.place(rules, GameMode.duo, [0, 0, 1]), 1);
+      expect(Teams.place(rules, GameMode.duo, [0, 0, 1, 1]), 2);
+      expect(Teams.place(rules, GameMode.duo, [0, 0, 2, 2]), 1);
+      expect(Teams.place(rules, GameMode.squad, [0, 0, 0, 0, 1]), 1);
+      expect(Teams.place(rules, GameMode.solo, [0, 2]), 1);
+      for (final mode in GameMode.values) {
+        final taken = <int>[];
+        while (taken.length < Teams.capacity(rules, mode)) {
+          taken.add(Teams.place(rules, mode, taken));
+        }
+        expect(
+          Teams.problem(rules, mode, {
+            for (var i = 0; i < taken.length; i++) 'p$i': taken[i],
+          }),
+          isNull,
+        );
       }
     });
 

@@ -159,7 +159,7 @@ class HostSession {
     )..link = link;
     seats[seat.id] = seat;
     link.send({'t': 'welcome', 'id': seat.id, 'token': seat.token});
-    _balance();
+    _joined(seat);
     _sendLobby();
     return seat;
   }
@@ -205,7 +205,7 @@ class HostSession {
       ..recording = false;
     if (phase == HostPhase.lobby || phase == HostPhase.results) {
       seats.remove(seat.id);
-      _balance();
+      if (!_settled) _mix();
     } else {
       engine?.disconnected(seat.id, now());
     }
@@ -226,8 +226,6 @@ class HostSession {
           ..colour = m['colour'] as int
           ..kit = _guns(m['guns']);
         _sendLobby();
-      case 'team' when phase == HostPhase.lobby:
-        moveToTeam(seat.id, m['team'] as int);
       case 'outfit':
         if (phase == HostPhase.results) return;
         seat.outfit = (m['outfit'] as List).cast<num>().map((n) {
@@ -288,20 +286,68 @@ class HostSession {
 
   // Lobby
 
-  void _balance() {
-    final teams = Teams.assign(rules, settings.mode, seats.keys.toList());
+  /// Teams are mixed again each time somebody joins or leaves, until the host
+  /// changes them or a match starts. After that nobody is moved automatically.
+  bool _settled = false;
+
+  bool get _canArrange =>
+      phase == HostPhase.lobby && settings.mode != GameMode.solo;
+
+  void _joined(Seat seat) {
+    if (!_settled) return _mix();
+    seat.team = Teams.place(rules, settings.mode, [
+      for (final s in seats.values)
+        if (s != seat) s.team,
+    ], _random);
+  }
+
+  void _mix() {
+    final teams = Teams.assign(
+      rules,
+      settings.mode,
+      seats.keys.toList(),
+      _random,
+    );
     for (final s in seats.values) {
       s.team = teams[s.id]!;
     }
   }
 
+  // Only the host's own screen calls these three. No message from another
+  // phone can change a team.
+
+  /// New random teams.
+  void shuffleTeams() {
+    if (!_canArrange) return;
+    final before = [for (final s in seats.values) s.team].join(',');
+    for (var i = 0; i < 8; i++) {
+      _mix();
+      // The button must be seen to do something.
+      if ([for (final s in seats.values) s.team].join(',') != before) break;
+    }
+    _settled = true;
+    _sendLobby();
+  }
+
   void moveToTeam(String id, int team) {
     final seat = seats[id];
-    if (seat == null || settings.mode == GameMode.solo) return;
+    if (seat == null || !_canArrange) return;
     final m = rules.modes[settings.mode]!;
     final size = seats.values.where((s) => s.team == team && s != seat).length;
-    if (team >= m.maxTeams || size >= m.teamSize) return;
+    if (team < 0 || team >= m.maxTeams || size >= m.teamSize) return;
     seat.team = team;
+    _settled = true;
+    _sendLobby();
+  }
+
+  /// Two players change places, which also works when every team is full.
+  void swapPlayers(String one, String two) {
+    final a = seats[one], b = seats[two];
+    if (a == null || b == null || !_canArrange) return;
+    final team = a.team;
+    a.team = b.team;
+    b.team = team;
+    _settled = true;
     _sendLobby();
   }
 
@@ -348,6 +394,7 @@ class HostSession {
       e.add(s.id, s.name, s.team, s.kit, outfit: s.outfit);
     }
     engine = e;
+    _settled = true;
     _origin = null;
     _lastHit.clear();
     phase = HostPhase.countdown;

@@ -438,7 +438,6 @@ class PlayerSession extends ChangeNotifier {
       });
   void stepOut() => _send(const {'t': 'stepOut'});
   void stepIn() => _send(const {'t': 'stepIn'});
-  void pickTeam(int team) => _send({'t': 'team', 'team': team});
   void sendOutfit(List<double> outfit) {
     assert(outfit.length == Outfit.length);
     _send({'t': 'outfit', 'outfit': outfit});
