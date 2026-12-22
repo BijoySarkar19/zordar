@@ -25,8 +25,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: web
-          image: zordar-website:0.1.0
-          # The image is loaded into the cluster by hand, not downloaded.
+          image: bijoysarkar19/zordar-website:0.1.0
           imagePullPolicy: IfNotPresent
           ports:
             - { name: landing, containerPort: 8080 }
