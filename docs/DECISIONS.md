@@ -22,7 +22,7 @@ What was chosen while building the app, where the [product requirements](PRD.md)
 
 **Face pictures pass through the host.** Phones connect only to the host, so the host's phone hands a face picture to the player who fired. It is not saved there.
 
-**Recording or both cameras, not together.** Few phones can do both, so face reactions during a recording appear only on eliminations.
+**Recording turns your own front camera off.** Few phones can use both cameras and record at once. While you record, your face is not captured. You can still see the faces of players you hit, if they share them.
 
 **iPhone.** It uses Apple's own body detection, so no model is included. Recording and firing with the volume button are not available there.
 
