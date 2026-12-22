@@ -78,7 +78,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           {
-            printf 'Install steps and supported devices: https://zordar-app.vercel.app/\n\n'
+            printf 'Install steps and supported devices: https://zordar-game.vercel.app/download\n\n'
             awk -v v="## ${TAG#v}" 'index($0,v)==1{on=1;next} /^## /{on=0} on' ../CHANGELOG.md
             printf '\nSHA-256: `%s`\n' "$(cut -d' ' -f1 ZORDAR.apk.sha256)"
           } > notes.md

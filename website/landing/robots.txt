@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zordar.vercel.app/sitemap.xml
+Sitemap: https://zordar-game.vercel.app/sitemap.xml

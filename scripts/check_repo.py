@@ -30,10 +30,10 @@ def main():
                 ElementTree.parse(path)
             except ElementTree.ParseError as error:
                 problems.append(f"{name}: damaged SVG ({error})")
-        if path.suffix == ".md":
+        if path.suffix == ".md" or name.parts[0] == "website" and path.suffix == ".html":
             for match in LINK.finditer(path.read_text(encoding="utf-8")):
                 target = match.group(1) or match.group(2)
-                if target.startswith(EXTERNAL):
+                if target.startswith(EXTERNAL) or target.startswith("data:"):
                     continue
                 if not (path.parent / target.split("#")[0]).exists():
                     problems.append(f"{name}: broken link to {target}")

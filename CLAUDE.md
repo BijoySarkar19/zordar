@@ -55,4 +55,5 @@ Emulators and tests cannot prove hit detection, delay, heat, battery, hotspots o
 - Code check: `cd app && flutter analyze`
 - Emulator or phone test: `cd app && flutter test integration_test/phone_test.dart`
 - Build for phones: `cd app && flutter build apk --release --target-platform android-arm,android-arm64`
+- After changing the privacy, terms, safety or licence file: `python3 scripts/make_legal_pages.py`
 - Repository check: `python3 scripts/check_repo.py`

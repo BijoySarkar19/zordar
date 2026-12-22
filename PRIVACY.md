@@ -58,4 +58,4 @@ ZORDAR is open source, so other people can publish changed versions. This policy
 
 ## Questions
 
-Open an issue in this repository. Issues are public, so do not include private information.
+Open an [issue on GitHub](https://github.com/BijoySarkar19/zordar/issues). Issues are public, so do not include private information.

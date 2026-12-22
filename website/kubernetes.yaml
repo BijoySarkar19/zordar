@@ -1,4 +1,4 @@
-# Runs both ZORDAR websites in their own namespace. See website/README.md.
+# Runs the ZORDAR website in its own namespace. See website/README.md.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -25,15 +25,14 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: web
-          image: bijoysarkar19/zordar-website:0.1.0
+          image: bijoysarkar19/zordar-website:0.2.0
           imagePullPolicy: IfNotPresent
           ports:
-            - { name: landing, containerPort: 8080 }
-            - { name: download, containerPort: 8081 }
+            - { name: http, containerPort: 8080 }
           readinessProbe:
-            httpGet: { path: /, port: landing }
+            httpGet: { path: /, port: http }
           livenessProbe:
-            httpGet: { path: /, port: download }
+            httpGet: { path: /, port: http }
             periodSeconds: 30
           resources:
             requests: { cpu: 10m, memory: 16Mi }
@@ -56,5 +55,4 @@ metadata:
 spec:
   selector: { app: website }
   ports:
-    - { name: landing, port: 8080, targetPort: landing }
-    - { name: download, port: 8081, targetPort: download }
+    - { name: http, port: 8080, targetPort: http }
