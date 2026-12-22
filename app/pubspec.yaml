@@ -22,6 +22,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/art/
+    - assets/game_rules.json
+    - assets/sounds/
   fonts:
     - family: Unbounded
       fonts:
