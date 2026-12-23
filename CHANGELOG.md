@@ -43,6 +43,7 @@ Important changes to ZORDAR are listed here, newest first.
 
 ### Changed
 
+- An empty gun reloads by itself. The rifle and SMG then go on firing if the button is still held
 - The rifle fires faster while the button is held: 5 shots a second, up from 3.5
 - The match screen has more room: one button less, better spacing, and no controls while a player is out
 - This version cannot play with test version 3 or older. Everyone needs the new one

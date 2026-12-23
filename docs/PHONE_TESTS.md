@@ -42,7 +42,7 @@ Play 5 minutes to the end. Heal, throw a grenade, swap guns, and let a player be
 
 Also check the match screen:
 
-- Hold **Fire** with the rifle and the SMG. Do they keep firing? Do the shotgun and sniper fire once, with a ring that fills before the next shot?
+- Hold **Fire** with the rifle and the SMG. Do they fire until the magazine is empty, reload by themselves and go on? Do the shotgun and sniper fire once, with a ring that fills before the next shot?
 - Hit a head. Does the blood appear on the head, and stay there when the player moves?
 - Show the green screen after an elimination to somebody who does not know the game. Do they understand it without reading?
 - Tap the list below the map. Does it show every elimination?

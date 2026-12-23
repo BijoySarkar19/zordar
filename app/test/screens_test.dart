@@ -475,6 +475,58 @@ void main() {
     await wait(t, 3000);
   });
 
+  testWidgets('holding fire reloads an empty magazine and goes on', (t) async {
+    final game = newGame();
+    game.store.settings = game.store.settings.copy(mode: GameMode.solo);
+    await open(t, game, sizes['phone']!);
+    late MatchController c;
+    late PlayerSession rohan;
+    await t.runAsync(() async {
+      c = await MatchController.asHost(game);
+      final (a, b) = LocalLink.pair();
+      c.host!.connect(a);
+      rohan = PlayerSession(b, rules)
+        ..hello(name: 'Rohan', colour: 0, kit: const [Gun.sniper, Gun.shotgun]);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    final nav = t.state<NavigatorState>(find.byType(Navigator));
+    unawaited(nav.push(FadeRoute<void>((_) => MatchFlow(c))));
+    await live(t, 900);
+    await t.tap(find.text('Start match'));
+    await live(t, 8100);
+    expect(c.session.state, LifeState.alive);
+    int reloads() => phone.sounds.where((s) => s == 'reload').length;
+    int shots() => c.host!.engine!.fighters[c.session.id]!.shots;
+
+    final fire = find.bySemanticsLabel('Fire');
+    final held = await t.startGesture(t.getCenter(fire));
+    for (var i = 0; i < 100 && !c.session.reloading; i++) {
+      await live(t, 100);
+    }
+    expect(c.session.reloading, isTrue, reason: 'nobody pressed Reload');
+    expect(shots(), 24);
+    expect(reloads(), 1);
+    await live(t, 2900);
+    expect(shots(), greaterThan(25), reason: 'the button is still held');
+    expect(reloads(), 1);
+    await held.up();
+    await live(t, 200);
+    final after = shots();
+    await live(t, 500);
+    expect(shots(), after);
+
+    // By hand, with bullets left.
+    expect(c.session.ammo.first, inExclusiveRange(0, 24));
+    await t.tap(find.bySemanticsLabel('Reload').first);
+    await live(t, 2200);
+    expect(c.session.ammo.first, 24);
+    expect(reloads(), 2);
+    nav.pop();
+    await live(t, 900);
+    await t.runAsync(() async => rohan.dispose());
+    await wait(t, 3000);
+  });
+
   testWidgets('a guest who loses the host sees a countdown, then the scores', (
     t,
   ) async {
