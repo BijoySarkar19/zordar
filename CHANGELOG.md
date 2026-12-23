@@ -26,7 +26,7 @@ Important changes to ZORDAR are listed here, newest first.
 - A workflow that signs a release and leaves it as a draft
 - Guides for releasing and for testing on real phones
 
-- Two questions on the website: how ZORDAR differs from other laser tag apps, and who its competitors are
+- Two questions on the website: how ZORDAR differs from other laser tag apps, and who its competitors are, with Mini Militia Classic first
 - Coloured boxes behind the scores, and the score limit below the time
 - A splash of blood and a new sound for a headshot. **Settings** can turn the blood off
 - A green screen with a falling figure and a ghost after an elimination, clear without reading
