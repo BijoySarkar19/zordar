@@ -26,6 +26,11 @@ Important changes to ZORDAR are listed here, newest first.
 - A workflow that signs a release and leaves it as a draft
 - Guides for releasing and for testing on real phones
 
+- Coloured boxes behind the scores, and the score limit below the time
+- A splash of blood and a new sound for a headshot. **Settings** can turn the blood off
+- A green screen with a falling figure and a ghost after an elimination, clear without reading
+- A list below the map of who eliminated whom, and with which gun
+- A ring on the fire button that shows when the shotgun or sniper is ready again
 - A 12-letter code in the lobby, for phones that cannot scan
 - A question before Back closes the game or leaves a lobby or match
 - The front camera in recorded videos, on phones that can film with both cameras
@@ -38,6 +43,9 @@ Important changes to ZORDAR are listed here, newest first.
 
 ### Changed
 
+- The rifle fires faster while the button is held: 5 shots a second, up from 3.5
+- The match screen has more room: one button less, better spacing, and no controls while a player is out
+- This version cannot play with test version 3 or older. Everyone needs the new one
 - Duo and Squad teams form at random as players join. Only the host can move, swap or shuffle players, and only before the match
 - Guns do less damage. A sniper shot to the head now takes 70, so no single shot eliminates a player with full health
 - Aiming finds players further away, follows them as they move, and tells head, body, arms and legs apart by their real shape

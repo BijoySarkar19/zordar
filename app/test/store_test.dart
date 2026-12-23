@@ -66,6 +66,21 @@ void main() {
       }
     });
 
+    test('an old layout moves on, but not what the player moved', () {
+      final old = HudLayout.fresh().toJson()
+        ..remove('kills')
+        ..['swap'] = [51.25, 88.81, 100, 25]
+        ..['message'] = [8.59, 27.46, 120, 40]
+        ..['aim'] = [100 - 82.66, 67.8, 100, 25]
+        ..['reload'] = [30.0, 40.0, 100, 25];
+      final l = HudLayout.fromJson(old, rules);
+      expect(l[HudItem.message].y, HudItem.message.y);
+      expect(l[HudItem.message].size, 120);
+      expect(l[HudItem.aim].x, closeTo(100 - HudItem.aim.x, .001));
+      expect(l[HudItem.reload].x, 30);
+      expect(l[HudItem.kills].x, HudItem.kills.x);
+    });
+
     test('nothing can leave the screen', () {
       final l = HudLayout.fresh()
         ..set(rules, HudItem.fire, const HudPlace(500, -90, size: 900));

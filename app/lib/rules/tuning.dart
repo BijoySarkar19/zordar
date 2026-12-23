@@ -8,9 +8,14 @@ class GunTuning {
     required this.shotGap,
     required this.reload,
     required this.range,
+    this.holds = false,
   });
 
   final int magazine;
+
+  /// Keeps firing while the button is held. Other guns fire once for each
+  /// press, and then need their time before the next shot.
+  final bool holds;
 
   /// Shortest time between two shots, and the reload time, in milliseconds.
   final int shotGap, reload;
@@ -21,12 +26,14 @@ class GunTuning {
 
 const gunTuning = {
   Gun.rifle: GunTuning(
+    holds: true,
     magazine: 24,
-    shotGap: 280,
+    shotGap: 200,
     reload: 1800,
     range: {Arena.room: 10, Arena.house: 15, Arena.outdoors: 30},
   ),
   Gun.smg: GunTuning(
+    holds: true,
     magazine: 30,
     shotGap: 140,
     reload: 1600,

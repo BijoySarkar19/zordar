@@ -3,7 +3,7 @@ import '../match/target_resolver.dart';
 import '../rules/game_rules.dart';
 
 /// Players must run the same version. Raise this when messages or rules change.
-const protocolVersion = 3;
+const protocolVersion = 4;
 
 typedef _Check = bool Function(Object? v);
 
@@ -119,6 +119,8 @@ final Map<String, Map<String, _Check>> _fromHost = {
     'health': _int(0, 1000),
   },
   'eliminated': {'id': _id, 'by': _id, 'gun': _text(10)},
+  // Each one is who, whom and the gun.
+  'kills': {'list': _list(_list(_id, 3, 3), 0, MatchEngine.maxLog)},
   'respawn': {'id': _id},
   'healed': {},
   'grenadeWarn': {'at': _time, 'bearing': _bearing, 'distance': _num(0, 100)},

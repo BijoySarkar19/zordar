@@ -65,6 +65,29 @@ void main() {
     expect(e.fighters['b']!.health, 40);
   });
 
+  test('only the rifle and SMG keep firing while held', () {
+    expect(
+      [
+        for (final g in Gun.values)
+          if (gunTuning[g]!.holds) g,
+      ],
+      [Gun.rifle, Gun.smg],
+    );
+  });
+
+  test('a player who comes back gets the list of eliminations', () {
+    final e = duel();
+    e.handle('a', shotAt(4, 5, part: 'head'), 2000);
+    e.handle('a', shotAt(4, 5, part: 'head'), 3000);
+    e.handle('a', shotAt(4, 5, part: 'head'), 4000);
+    expect(e.kills, [
+      ['a', 'b', 'rifle'],
+    ]);
+    e.disconnected('b', 4100);
+    final back = e.reconnected('b', 5000)!;
+    expect(to(back, 'b').of('kills').single['list'], e.kills);
+  });
+
   test('claiming to be late does not let a phone fire faster for long', () {
     final e = duel();
     final gap = gunTuning[Gun.rifle]!.shotGap;

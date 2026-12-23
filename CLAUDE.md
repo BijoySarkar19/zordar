@@ -38,7 +38,7 @@ If two files disagree, `docs/PRD.md` wins. Say so and fix the other file.
 - The front camera is off at first. When it is off, capture nothing and hide the face box completely.
 - The whole app is locked to landscape.
 - There is no pause. Warnings show only on the affected phone while the match continues.
-- Everything on the match screen is small and see-through, with no filled boxes.
+- Everything on the match screen is small and see-through, with no filled boxes, except the two behind the scores.
 - Every feature must have a version that works on a phone with 2 GB of memory, or an off switch.
 - Use only original names, art, sounds and weapon designs. Nothing from another game.
 - Check that each library and model has a licence that fits an Apache 2.0 project, and list it in `NOTICE`.

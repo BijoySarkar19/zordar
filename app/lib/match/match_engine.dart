@@ -156,6 +156,11 @@ class MatchEngine {
   final MatchSettings settings;
   final Map<String, Fighter> fighters = {};
   final List<_Grenade> _grenades = [];
+
+  /// Every elimination: who, whom and the gun. A player who comes back gets
+  /// the newest ones, so their list is complete again.
+  final List<List<String>> kills = [];
+  static const maxLog = 200;
   int startAt = 0;
   int endAt = 0;
   bool over = false;
@@ -384,6 +389,7 @@ class MatchEngine {
       ..lootGrenades = target.grenades
       ..lootHeals = target.heals;
     if (by.team != target.team) by.kills += 1;
+    kills.add([by.id, target.id, weapon]);
     out
       ..add(
         Out(null, {
@@ -656,6 +662,10 @@ class MatchEngine {
       }),
       Out(id, f.you(now)),
       Out(id, _score().msg),
+      Out(id, {
+        't': 'kills',
+        'list': kills.sublist(math.max(0, kills.length - maxLog)),
+      }),
     ];
   }
 

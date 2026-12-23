@@ -150,7 +150,15 @@ SOUNDS = {
         (0, tone(0.9, 150, 28, "sine", 3.5, volume=1.4)),
         (0, tone(0.12, 900, 90, "saw", 6, volume=0.5)),
     ), 2.2), 0.061, 0.24, 0.6),
-    "hit_head": room(mix((0, click(2100, 14)), (0.01, bell(1976, 0.2)), (0.07, bell(2637, 0.3))), 0.019, 0.12, 0.2),
+    # A wet cartoon splat, then a bright ring that says it was the head.
+    "hit_head": room(mix(
+        (0, click(2100, 14)),
+        (0, low_pass(noise(0.2, 0.25, 5, 1.5, 21), 2600, 260, 0.55)),
+        (0.02, tone(0.13, 420, 90, "sine", 4, volume=0.9)),
+        (0.07, low_pass(noise(0.12, 0.3, 6, 0.8, 22), 1500, 350, 0.6)),
+        (0.05, bell(1976, 0.2, 0.7)),
+        (0.11, bell(2637, 0.3, 0.8)),
+    ), 0.019, 0.12, 0.2),
     "hit_body": mix((0, click(1300, 15)), (0.005, bell(1319, 0.18, 0.9))),
     "hit_limb": mix((0, click(900, 16, 0.8)), (0.005, bell(880, 0.14, 0.7))),
     "hurt": warm(mix((0, low_pass(tone(0.26, 260, 85, "saw", 5), 1800, 250, 0.4)), (0, low_pass(noise(0.12, 0.4, 6, 0.7, 17), 2200, 300)), (0, tone(0.2, 110, 50, "sine", 4)))),
