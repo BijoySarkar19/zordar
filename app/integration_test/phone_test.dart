@@ -19,6 +19,10 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   final phone = NativePhone();
 
+  // The usual 30 seconds is too short: a busy emulator needs that long to save a
+  // video, and some steps below may wait for a minute.
+  const slow = Timeout(Duration(minutes: 2));
+
   Future<T> next<T extends PhoneEvent>([int seconds = 40]) => phone.events
       .where((e) => e is T)
       .cast<T>()
@@ -32,7 +36,7 @@ void main() {
     final stats = await phone.stats();
     expect(stats.memory, greaterThan(20));
     expect(await phone.permission('camera'), 'granted');
-  });
+  }, timeout: slow);
 
   test('sounds, vibration and sensors answer', () async {
     for (final id in ['rifle', 'blast', 'tap']) {
@@ -45,7 +49,7 @@ void main() {
     final aim = await moved;
     expect(aim.pitch, inInclusiveRange(-90, 90));
     await phone.sensors(on: false);
-  });
+  }, timeout: slow);
 
   test('the camera finds people with both models', () async {
     for (final model in (await phone.info()).models) {
@@ -59,7 +63,7 @@ void main() {
     }
     expect(await phone.zoom(2), inInclusiveRange(1, 2));
     await phone.cameraStop();
-  });
+  }, timeout: slow);
 
   test('the front camera gives a small picture', () async {
     final face = next<FaceSeen>();
@@ -69,7 +73,7 @@ void main() {
     expect(facts.front, isTrue);
     expect((await face).jpeg.length, inInclusiveRange(200, 18000));
     await phone.cameraStop();
-  });
+  }, timeout: slow);
 
   test('a match can be recorded with its sounds', () async {
     final facts = await phone.camera(
@@ -95,7 +99,7 @@ void main() {
     final videos = await phone.videos();
     expect(videos.first.bytes, greaterThan(1000));
     await phone.cameraStop();
-  });
+  }, timeout: slow);
 
   test('asking for both cameras and a video always leaves a camera', () async {
     final seen = next<PeopleSeen>(60);
@@ -114,7 +118,7 @@ void main() {
     // ignore: avoid_print
     print('both cameras and a video: ${facts.front && facts.record}');
     await phone.cameraStop();
-  });
+  }, timeout: slow);
 
   testWidgets('the outfit scan opens from the lobby', (t) async {
     final rules = GameRules.parse(
