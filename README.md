@@ -163,7 +163,7 @@ You can play without the internet, and there is no account, no advert and nothin
 <details>
 <summary><b>Who are ZORDAR's competitors?</b></summary>
 <br>
-The closest are other phone games: Light Wars AR for Android and iPhone, and LegitLaser and Flash Tag AR for iPhone only. Laser tag sets such as Laser X and Nerf Laser Ops Pro are another choice, but you have to buy their blasters. ZORDAR is not connected with any of them.
+ZORDAR's main competitor is Mini Militia Classic, a 2D shooting game that friends also play together on one Wi-Fi network without the internet. Its store page says up to 12 can play that way. There you move a cartoon soldier with your thumbs, and it has adverts and purchases. In ZORDAR you are the player: you walk through real rooms and aim with your camera, with no adverts and nothing to buy. The closest laser tag apps are Light Wars AR for Android and iPhone, and LegitLaser and Flash Tag AR for iPhone only. Laser tag sets such as Laser X and Nerf Laser Ops Pro are another choice, but you have to buy their blasters. ZORDAR is not connected with any of them.
 </details>
 
 <details>
