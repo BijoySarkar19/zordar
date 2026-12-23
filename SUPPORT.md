@@ -4,7 +4,7 @@
 | --- | --- |
 | Learn what ZORDAR is | Read the [README](README.md) |
 | Check a game rule | Read the [product requirements](docs/PRD.md) |
-| Report something broken | Open a **Bug report** issue |
+| Report something broken | Fill in the [report form](https://zordar-game.vercel.app/report), or open a **Bug report** issue |
 | Suggest an idea | Open a **Feature idea** issue |
 | Share how my phone performed | Open a **Phone test** issue |
 | Report a security problem | Follow the [security policy](SECURITY.md). Do not open a public issue |

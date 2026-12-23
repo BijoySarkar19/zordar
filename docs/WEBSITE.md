@@ -41,6 +41,13 @@ Everything is in `website/landing`. Use plain, fast pages that work without Java
 - An optional question with the checksum, shown only when there is a file to compare
 - A test version is offered, and named as one, until there is a finished release
 
+## Report page
+
+- A form for a problem or an idea. It opens the matching GitHub form in a new tab with every answer filled in
+- The website sends and keeps nothing. The player reads the report on GitHub and posts it there
+- The field names in `report.html` must match the ids in `.github/ISSUE_TEMPLATE`
+- A button copies the report, for anyone who has no GitHub account yet
+
 ## Search
 
 - One clear title and description for each page

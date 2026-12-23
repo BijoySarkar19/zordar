@@ -91,7 +91,7 @@ jobs:
   emulator:
     name: Android emulator
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -116,7 +116,12 @@ jobs:
       - run: bash scripts/build_apk.sh --release --target-platform android-x64 --target integration_test/phone_test.dart
         env:
           ZORDAR_EMULATOR: "true"
-      - uses: reactivecircus/android-emulator-runner@v2
+      # With "-gpu swiftshader_indirect" the emulator died when the outfit scan opened.
+      - name: Test on an emulator
+        id: first
+        continue-on-error: true
+        timeout-minutes: 20
+        uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
@@ -124,8 +129,26 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           script: bash scripts/emulator_test.sh
+      # Only when the emulator itself died, never when a test failed.
+      - name: Try once more on a new emulator
+        id: second
+        if: steps.first.outcome == 'failure' && hashFiles('emulator/lost') != ''
+        timeout-minutes: 20
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: bash scripts/emulator_test.sh
+      - name: Fail if the tests failed
+        if: steps.first.outcome == 'failure' && steps.second.outcome != 'success'
+        run: exit 1
       - uses: actions/upload-artifact@v6
         if: always()
         with:
