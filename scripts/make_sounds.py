@@ -140,6 +140,21 @@ SOUNDS = {
         (0.05, low_pass(tone(0.6, 520, 70, "saw", 3.5, volume=0.5), 2400, 200)),
     )), 0.047, 0.2, 0.5),
     "reload": room(mix((0, click(900, 5)), (0.17, click(620, 6, 0.8)), (0.2, tone(0.1, 380, 720, "triangle", 5, volume=0.3)), (0.33, click(1250, 7, 1.2))), 0.017, 0.12, 0.12),
+    # Back, then forward, to put the next shot in.
+    "pump": room(mix(
+        (0, low_pass(noise(0.09, 0.3, 3, 0.5, 23), 1200, 3200)),
+        (0.06, click(520, 24, 1.1)),
+        (0.2, low_pass(noise(0.08, 0.3, 3, 0.5, 25), 3000, 1100)),
+        (0.27, click(760, 26, 1.3)),
+    ), 0.019, 0.14, 0.14),
+    "bolt": room(mix(
+        (0, click(1350, 27, 0.8)),
+        (0.1, low_pass(noise(0.11, 0.2, 3, 0.45, 28), 1600, 4400)),
+        (0.2, click(800, 29)),
+        (0.38, low_pass(noise(0.11, 0.2, 3, 0.45, 30), 4200, 1500)),
+        (0.49, click(980, 31)),
+        (0.6, click(1500, 32, 1.1)),
+    ), 0.019, 0.14, 0.16),
     "empty": click(420, 8, 0.7),
     "swap": room(mix((0, low_pass(noise(0.14, 0.4, 3, 0.4, 9), 900, 4200)), (0.11, click(1000, 10))), 0.017, 0.12, 0.12),
     "pickup": chime([659, 880, 1319], 0.07, 0.24),
@@ -179,7 +194,7 @@ SOUNDS = {
 }
 
 # How loud each sound feels beside the others, from 0 to 1.
-QUIET = {"tap": 0.35, "open": 0.3, "tick": 0.6, "empty": 0.5, "swap": 0.6, "reload": 0.65, "count": 0.6, "hit_limb": 0.7, "low": 0.8}
+QUIET = {"tap": 0.35, "open": 0.3, "tick": 0.6, "empty": 0.5, "swap": 0.6, "reload": 0.65, "pump": 0.65, "bolt": 0.6, "count": 0.6, "hit_limb": 0.7, "low": 0.8}
 
 
 def main():

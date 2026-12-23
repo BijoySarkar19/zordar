@@ -239,6 +239,15 @@ def framed(name, logos):
             )
             if count != 1:
                 sys.exit(f"index.html needs one damage list for the {title}, and has {count}")
+            # The guns on the page fire as fast as those in the game.
+            tuned = (ROOT / "app/lib/rules/tuning.dart").read_text(encoding="utf-8")
+            gap = re.search(rf"Gun\.{gun}: GunTuning\(.*?shotGap: (\d+)", tuned, re.S)[1]
+            text, count = re.subn(
+                rf'(<button )(?:data-gap="\d+" )?(aria-label="Fire the {title}")',
+                lambda m: f'{m[1]}data-gap="{gap}" {m[2]}', text, flags=re.I,
+            )
+            if count != 1:
+                sys.exit(f"index.html needs one button for the {title}, and has {count}")
     return text
 
 

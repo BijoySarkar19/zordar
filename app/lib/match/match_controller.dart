@@ -298,6 +298,7 @@ class MatchController extends ChangeNotifier {
       t.cancel();
     }
     _timers.clear();
+    _loading?.cancel();
     holdFire(false);
     _ticking?.cancel();
     if (recording) await _setRecording(false);
@@ -563,12 +564,7 @@ class MatchController extends ChangeNotifier {
   void fire() {
     final s = session;
     if (s.state != LifeState.alive || s.phase != PlayerPhase.playing) return;
-    if (!s.reloading && s.ammo[s.hand] == 0) {
-      game.sounds.play('empty');
-      holdFire(false);
-      s.reload();
-      return;
-    }
+    if (!s.reloading && s.ammo[s.hand] == 0) return _reloadEmpty();
     final frame = _follower.now(_now), target = _target(frame);
     final gun = s.gun;
     final fired = s.fire(
@@ -602,6 +598,34 @@ class MatchController extends ChangeNotifier {
         ),
       );
     if (log.length > 500) log.removeAt(0);
+    if (s.ammo[s.hand] == 0) {
+      _reloadEmpty();
+      return;
+    }
+    final load = gunTuning[gun]!.load;
+    if (load == null) return;
+    _loading?.cancel();
+    _loading = Timer(Duration(milliseconds: load.after), () {
+      // Swapped, reloading or out by now.
+      if (s.gun != gun || s.reloading || s.state != LifeState.alive) return;
+      game.sounds.play(load.sound);
+      game.phone.vibrate(15).ignore();
+    });
+  }
+
+  Timer? _loading;
+
+  int _askedReload = -100000;
+
+  /// An empty gun reloads by itself. While the button is held, a rifle or SMG
+  /// goes on firing afterwards.
+  void _reloadEmpty() {
+    final s = session;
+    // Asked already, or done and the full magazine is still on its way here.
+    if (_now - _askedReload < 500) return;
+    if (s.reloadUntil > 0 && s.hostNow - s.reloadUntil < 500) return;
+    _askedReload = _now;
+    reload();
   }
 
   void _answer(String result, {int? damage}) {
@@ -624,6 +648,7 @@ class MatchController extends ChangeNotifier {
   void swap() {
     if (session.state != LifeState.alive) return;
     holdFire(false);
+    _askedReload = -100000;
     game.sounds.play('swap');
     session.swap();
   }

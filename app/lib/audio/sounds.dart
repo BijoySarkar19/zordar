@@ -15,6 +15,7 @@ class Sounds {
   static const _varied = {
     'rifle', 'smg', 'shotgun', 'sniper', //
     'hit_head', 'hit_body', 'hit_limb', 'hurt', 'reload', 'blast', 'tap',
+    'pump', 'bolt',
   };
 
   void play(String id, {double volume = 1, double rate = 1}) {
