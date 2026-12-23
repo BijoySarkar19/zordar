@@ -181,7 +181,16 @@ class Store extends ChangeNotifier {
     _soon = Timer(const Duration(milliseconds: 300), save);
   }
 
-  Future<void> save() async {
+  Future<void> _saving = Future.value();
+
+  /// Saves everything now. Two saves never run at once, because both write the
+  /// same file beside the old one.
+  Future<void> save() {
+    _soon?.cancel();
+    return _saving = _saving.catchError((_) {}).then((_) => _write());
+  }
+
+  Future<void> _write() async {
     final f = _file;
     if (f == null) return;
     // Written beside the old file first, so a crash cannot leave half a file.

@@ -49,8 +49,18 @@ void main() {
     await b.load();
     final picks = [7, 7, 9].iterator;
     expect(b.newMatchSecret(() => (picks..moveNext()).current), 9);
-    // The timer that saves would outlive this test's folder.
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    await b.save();
+  });
+
+  test('saves that overlap wait for each other', () async {
+    final a = Store(rules, file);
+    await Future.wait([
+      for (var i = 0; i < 30; i++) (a..name = 'Asha $i').save(),
+    ]);
+    final b = Store(rules, file);
+    await b.load();
+    expect(b.name, 'Asha 29');
+    expect(File('${file.path}.new').existsSync(), isFalse);
   });
 
   test('a damaged file does not stop the game', () async {
