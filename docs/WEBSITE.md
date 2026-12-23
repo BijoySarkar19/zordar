@@ -48,6 +48,12 @@ Everything is in `website/landing`. Use plain, fast pages that work without Java
 - The field names in `report.html` must match the ids in `.github/ISSUE_TEMPLATE`
 - A button copies the report, for anyone who has no GitHub account yet
 
+## Contact page
+
+- The address, a button to copy it, and a form that opens the visitor's own email app or Gmail with the message filled in
+- The website sends and keeps nothing. `PRIVACY.md` says what happens to emails
+- The address is in `contact.html` and `contact.js`. Change both
+
 ## Search
 
 - One clear title and description for each page

@@ -2,9 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {"source": "/index.html", "destination": "/", "permanent": true},
-    {"source": "/:page(download|report|privacy|terms|safety|licence).html", "destination": "/:page", "permanent": true}
+    {"source": "/:page(download|report|contact|privacy|terms|safety|licence).html", "destination": "/:page", "permanent": true}
   ],
-  "rewrites": [{"source": "/:page(download|report|privacy|terms|safety|licence)", "destination": "/:page.html"}],
+  "rewrites": [{"source": "/:page(download|report|contact|privacy|terms|safety|licence)", "destination": "/:page.html"}],
   "headers": [
     {
       "source": "/(.*)",
