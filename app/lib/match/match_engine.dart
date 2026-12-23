@@ -290,8 +290,13 @@ class MatchEngine {
         now - f.eliminatedAt <= Tuning.tradeWindow &&
         f.ammo[f.hand] > 0;
     if (!trade && !canFire(f, now)) return const [];
+    // Counted from when it was fired. If it was held up on the way, the next
+    // fair shot would otherwise seem too early and be lost.
+    final fired = math.max(at, now - Tuning.lateShot);
+    final soonest =
+        f.lastShot + gunTuning[f.gun]!.shotGap - Tuning.shotGapSlack;
     f
-      ..lastShot = now
+      ..lastShot = math.min(now, math.max(fired, soonest))
       ..shots += 1
       ..ammo[f.hand] -= 1;
     final gun = f.gun;

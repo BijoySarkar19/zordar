@@ -61,6 +61,9 @@ abstract final class Tuning {
   /// Network delay can bunch shots together, so the host allows a little slack.
   static const shotGapSlack = 60;
 
+  /// How late a shot may arrive, in ms, and still count from when it was fired.
+  static const lateShot = 400;
+
   static const warnRadius = 8.0;
   static const arenaRadius = {
     Arena.room: 4.0,

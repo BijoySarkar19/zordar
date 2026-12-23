@@ -52,6 +52,33 @@ void main() {
     expect(to(out, 'a').of('miss').single['why'], 'range');
   });
 
+  test('a shot that arrives late does not cost the next one', () {
+    final e = duel()..handle('a', {'t': 'swap'}, 1500);
+    final gap = gunTuning[Gun.sniper]!.shotGap;
+    // Fired one gap apart, but the first was held up on the way.
+    e.handle('a', {...shotAt(4, 5, part: 'leftLeg'), 'at': 4000}, 4300);
+    e.handle('a', {
+      ...shotAt(4, 5, part: 'leftLeg'),
+      'at': 4000 + gap,
+    }, 4010 + gap);
+    expect(e.fighters['a']!.shots, 2);
+    expect(e.fighters['b']!.health, 40);
+  });
+
+  test('claiming to be late does not let a phone fire faster for long', () {
+    final e = duel();
+    final gap = gunTuning[Gun.rifle]!.shotGap;
+    for (var now = 5000; now < 10000; now += 10) {
+      e.handle('a', {...shotAt(4, 5, part: null), 'at': now - 5000}, now);
+    }
+    final fair = 5000 / (gap - Tuning.shotGapSlack);
+    final extra = Tuning.lateShot / (gap - Tuning.shotGapSlack);
+    expect(
+      e.fighters['a']!.shots,
+      lessThanOrEqualTo((fair + extra).ceil() + 1),
+    );
+  });
+
   test('nobody can fire faster than the gun allows', () {
     final e = duel();
     e.handle('a', shotAt(4, 5), 2000);
