@@ -56,6 +56,15 @@ class MapDot {
   final Spot spot;
 }
 
+/// Who eliminated whom, and with what.
+class Kill {
+  const Kill(this.by, this.to, this.gun);
+  final ({String id, String name, int team}) by, to;
+
+  /// A gun's name, or "grenade".
+  final String gun;
+}
+
 class MatchResult {
   MatchResult({
     required this.why,
@@ -128,6 +137,9 @@ class PlayerSession extends ChangeNotifier {
   int grenades = 0, heals = 0;
   Map<BodyPart, int> hurt = const {};
   List<ScoreRow> rows = const [];
+
+  /// Every elimination in this match, oldest first.
+  List<Kill> kills = const [];
   Map<int, int> teamScores = const {};
   List<MapDot> dots = const [];
   Spot? mySpot;
@@ -253,6 +265,7 @@ class PlayerSession extends ChangeNotifier {
       case 'countdown':
         startAt = m['at'] as int;
         result = null;
+        kills = const [];
         phase = PlayerPhase.countdown;
       case 'start':
         settings = MatchSettings.fromJson(m);
@@ -264,6 +277,21 @@ class PlayerSession extends ChangeNotifier {
         phase = PlayerPhase.playing;
       case 'you':
         _onYou(m);
+      case 'eliminated':
+        kills = [
+          ...kills,
+          Kill(
+            _who(m['by'] as String),
+            _who(m['id'] as String),
+            m['gun'] as String,
+          ),
+        ];
+      case 'kills':
+        kills = [
+          for (final k in m['list'] as List)
+            if (k case [final String by, final String to, final String gun])
+              Kill(_who(by), _who(to), gun),
+        ];
       case 'grenadeWarn':
         warning = GrenadeWarning(
           m['at'] as int,
@@ -302,6 +330,16 @@ class PlayerSession extends ChangeNotifier {
     }
     _events.add(m);
     notifyListeners();
+  }
+
+  /// The name is kept, because a player may leave before the match ends.
+  ({String id, String name, int team}) _who(String id) {
+    final p = player(id), r = rows.where((r) => r.id == id).firstOrNull;
+    return (
+      id: id,
+      name: p?.name ?? r?.name ?? 'Player',
+      team: p?.team ?? r?.team ?? -1,
+    );
   }
 
   static Map<int, int> _teams(Object? j) => {
@@ -383,6 +421,10 @@ class PlayerSession extends ChangeNotifier {
   }
 
   // Actions
+
+  /// How ready the gun is for its next shot, from 0 to 1.
+  double get charge =>
+      ((_clock() - _lastShot) / gunTuning[gun]!.shotGap).clamp(0, 1).toDouble();
 
   bool get canFire =>
       phase == PlayerPhase.playing &&

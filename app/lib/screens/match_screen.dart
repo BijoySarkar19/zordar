@@ -11,11 +11,13 @@ import '../match/match_engine.dart';
 import '../match/player_session.dart';
 import '../rules/game_rules.dart';
 import '../rules/geometry.dart';
+import '../rules/tuning.dart';
 import '../ui/art.dart';
 import '../ui/hud_art.dart';
 import '../ui/hud_layout.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import 'match_effects.dart';
 
 const _shade = [Shadow(color: Color(0xE604061C), blurRadius: 7)];
 
@@ -39,19 +41,36 @@ class _MatchScreenState extends State<MatchScreen>
     vsync: this,
     duration: const Duration(milliseconds: 900),
   );
+
+  /// Moves the ring on the fire button while a slow gun gets ready.
+  late final _ready = AnimationController(vsync: this);
   bool _drawing = false;
   int _count = 0;
+
+  /// The whole list of eliminations is open.
+  bool _listing = false;
 
   @override
   void initState() {
     super.initState();
     _clock = Timer.periodic(const Duration(milliseconds: 100), (_) => _tick());
+    c.shots.addListener(_shot);
+  }
+
+  void _shot() {
+    final gun = gunTuning[s.gun]!;
+    if (gun.holds) return;
+    _ready
+      ..duration = Duration(milliseconds: gun.shotGap)
+      ..forward(from: 0);
   }
 
   @override
   void dispose() {
     _clock.cancel();
+    c.shots.removeListener(_shot);
     _spin.dispose();
+    _ready.dispose();
     if (!_drawing) _face?.dispose();
     super.dispose();
   }
@@ -140,6 +159,9 @@ class _MatchScreenState extends State<MatchScreen>
           '${'${left ~/ 1000 % 60}'.padLeft(2, '0')}',
       mine: s.teamScores[s.myTeam] ?? 0,
       best: others.fold(0, (a, e) => math.max(a, e.value)),
+      goal: s.settings.scoreLimit,
+      kills: [for (final k in s.kills) _killLine(k)],
+      out: _isOut,
       sharing: c.sharing,
       recording: c.recording,
       canRecord: c.canRecord && !c.savingVideo,
@@ -163,6 +185,17 @@ class _MatchScreenState extends State<MatchScreen>
               s.state == LifeState.alive && !s.reloading),
     );
   }
+
+  bool get _isOut =>
+      s.state == LifeState.eliminated || s.state == LifeState.steppedOut;
+
+  KillLine _killLine(Kill k) => KillLine(
+    k.by.id == k.to.id ? '' : k.by.name,
+    k.gun,
+    k.to.name,
+    byUs: k.by.team == s.myTeam,
+    toUs: k.to.team == s.myTeam,
+  );
 
   HudDot _dot(MapDot d) {
     final place = Offset(d.spot.x, d.spot.y);
@@ -199,16 +232,28 @@ class _MatchScreenState extends State<MatchScreen>
     return Stack(
       fit: StackFit.expand,
       children: [
-        _Flashes(c, calm: game.calm, low: s.health <= game.rules.health / 4),
+        _Flashes(
+          c,
+          calm: game.calm,
+          low: !_isOut && s.health <= game.rules.health / 4,
+        ),
+        if (s.state == LifeState.eliminated)
+          DeathScene(
+            left: () => s.until - s.hostNow,
+            all: game.rules.respawnWait,
+            calm: game.calm,
+            fell: c.eliminatedBy != null,
+          ),
+        if (!_isOut && game.store.blood)
+          HeadSplash(c, calm: game.calm, rich: game.quality.rich),
         if (aiming)
           CustomPaint(
             painter: _Landing(tilt: c.tilt, sees: c.sees, rules: game.rules),
           ),
-        if (!aiming &&
-            s.state != LifeState.eliminated &&
-            s.state != LifeState.steppedOut)
-          _Sight(c),
-        for (final i in HudItem.values) _item(i, layout, data, size),
+        if (!aiming && !_isOut) _Sight(c),
+        for (final i in HudItem.values)
+          if (!(_isOut && HudPainter.controls.contains(i)))
+            _item(i, layout, data, size),
         _centre(context, game, size),
         _top(game, size),
       ],
@@ -247,6 +292,23 @@ class _MatchScreenState extends State<MatchScreen>
   Widget _item(HudItem i, HudLayout layout, HudData data, Size size) {
     if (i == HudItem.face && !c.showFaceBox) return const SizedBox.shrink();
     final b = layout.box(i, size.width, size.height);
+    if (i == HudItem.kills && _listing) {
+      // Down to the body image, however tall the screen is.
+      final body = layout.box(HudItem.body, size.width, size.height);
+      final below = body.top > b.top + b.height ? body.top : size.height;
+      return Positioned(
+        key: const ValueKey('all kills'),
+        left: b.left,
+        top: b.top,
+        width: b.width,
+        height: math.max(b.height, below - b.top - 8),
+        child: _AllKills(
+          data,
+          unit: b.width / i.width,
+          onClose: () => setState(() => _listing = false),
+        ),
+      );
+    }
     final Widget art = i == HudItem.face
         ? _FaceBox(c)
         : CustomPaint(
@@ -254,7 +316,14 @@ class _MatchScreenState extends State<MatchScreen>
               i,
               data,
               heading: i == HudItem.map ? c.direction : null,
-              spin: i == HudItem.reload ? _spin : null,
+              spin: switch (i) {
+                HudItem.reload => _spin,
+                HudItem.fire => _ready,
+                _ => null,
+              },
+              charge: i == HudItem.fire && !gunTuning[s.gun]!.holds
+                  ? () => s.charge
+                  : null,
             ),
           );
     final (String, VoidCallback)? action = switch (i) {
@@ -271,7 +340,11 @@ class _MatchScreenState extends State<MatchScreen>
         data.steppedOut ? s.stepIn : s.stepOut,
       ),
       HudItem.heal => ('Heal, ${s.heals} left', c.heal),
-      HudItem.swap || HudItem.gunOnShoulder => ('Swap guns', c.swap),
+      HudItem.gunOnShoulder => ('Swap guns', c.swap),
+      HudItem.kills when data.kills.isNotEmpty => (
+        'Show all ${data.kills.length} eliminations',
+        () => setState(() => _listing = true),
+      ),
       HudItem.grenade => (
         data.aimingGrenade
             ? 'Cancel the grenade'
@@ -315,18 +388,12 @@ class _MatchScreenState extends State<MatchScreen>
     final List<Widget> lines;
     switch (s.state) {
       case LifeState.eliminated:
+        final by = c.eliminatedBy;
         lines = [
-          _say('Eliminated by ${c.eliminatedBy ?? 'a player'}', 20),
-          gap,
-          Text(
-            '${_seconds(s.until)}',
-            style: ZText.display(
-              size.height * .2,
-              height: 1,
-            ).copyWith(shadows: _shade),
-          ),
-          gap,
-          _say('Back in the match soon', 15, plain: true),
+          // Below the picture and the ring, which tell the same.
+          SizedBox(height: size.height * .64),
+          if (by != null) _say('Eliminated by $by', 16),
+          _say('Back in the match soon', 14, plain: true),
         ];
       case LifeState.steppedOut:
         lines = [
@@ -409,7 +476,7 @@ class _MatchScreenState extends State<MatchScreen>
     return Positioned(
       left: size.width * .27,
       right: size.width * .27,
-      top: 58 * unit,
+      top: 74 * unit,
       child: Column(
         children: [
           if (aiming)
@@ -550,8 +617,19 @@ class _HoldState extends State<_Hold> {
 
   void _up(PointerEvent e) {
     if (e.pointer != _finger) return;
-    setState(() => _finger = null);
+    _finger = null;
+    if (mounted) setState(() {});
     widget.onHold(false);
+  }
+
+  @override
+  void dispose() {
+    // The button can go away under a finger, when its owner is eliminated.
+    if (_finger != null) {
+      _finger = null;
+      widget.onHold(false);
+    }
+    super.dispose();
   }
 
   @override
@@ -618,6 +696,62 @@ class _Line extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Every elimination so far, newest first. It scrolls, and a tap closes it.
+class _AllKills extends StatelessWidget {
+  const _AllKills(this.data, {required this.unit, required this.onClose});
+  final HudData data;
+  final double unit;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = data.kills;
+    return Semantics(
+      button: true,
+      label: 'Close the list of eliminations',
+      onTap: onClose,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onClose,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(6 * unit, 0, 0, 5 * unit),
+              child: Row(
+                children: [
+                  Text(
+                    '${all.length} so far',
+                    textScaler: TextScaler.noScaling,
+                    style: ZText.body(
+                      14.5 * unit,
+                      color: Z.amber,
+                      weight: 600,
+                      height: 1.1,
+                    ).copyWith(shadows: _shade),
+                  ),
+                  SizedBox(width: 8 * unit),
+                  ZIcon(Ico.close, size: 15 * unit, color: Z.amber),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                itemExtent: KillLine.height * unit,
+                itemCount: all.length,
+                itemBuilder: (_, i) => CustomPaint(
+                  painter: KillPainter(all[all.length - 1 - i], unit),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _FaceBox extends StatelessWidget {

@@ -74,6 +74,7 @@ class Store extends ChangeNotifier {
   Graphics graphics = Graphics.automatic;
   bool faceSharing = false;
   bool calm = false;
+  bool blood = true;
   bool volumeFires = false;
   bool micInVideos = false;
   bool fullModel = false;
@@ -110,6 +111,7 @@ class Store extends ChangeNotifier {
     );
     faceSharing = j['faceSharing'] == true;
     calm = j['calm'] == true;
+    blood = j['blood'] != false;
     volumeFires = j['volumeFires'] == true;
     micInVideos = j['micInVideos'] == true;
     fullModel = j['fullModel'] == true;
@@ -139,6 +141,7 @@ class Store extends ChangeNotifier {
     'graphics': graphics.name,
     'faceSharing': faceSharing,
     'calm': calm,
+    'blood': blood,
     'volumeFires': volumeFires,
     'micInVideos': micInVideos,
     'fullModel': fullModel,

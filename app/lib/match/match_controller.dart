@@ -364,6 +364,29 @@ class MatchController extends ChangeNotifier {
     return _aim.at(f, yaw: _aimed ? yaw : null, pitch: _aimed ? pitch : null);
   }
 
+  /// The head nearest to [near], measured in pixels from the middle of a
+  /// screen this wide, and how big it looks. Null when nobody's is close.
+  ({Offset at, double radius})? headNear(Offset near, double width) {
+    final f = _follower.now(_now);
+    if (f == null) return null;
+    final aim = _aim;
+    final (x, y) = aim.crosshair(f, _aimed ? yaw : null, _aimed ? pitch : null);
+    if (x < 0) return null;
+    final height = width / f.aspect;
+    ({Offset at, double radius})? best;
+    var closest = width * .15;
+    for (final p in f.people) {
+      final head = aim.head(p, f.aspect);
+      if (head == null) continue;
+      final at = Offset((head.x - x) * width, (head.y - y) * height);
+      final off = (at - near).distance;
+      if (off >= closest) continue;
+      closest = off;
+      best = (at: at, radius: head.radius * height);
+    }
+    return best;
+  }
+
   int _frames = 0;
   double _force = 0;
   int _dark = 0;
@@ -528,8 +551,8 @@ class MatchController extends ChangeNotifier {
       return;
     }
     fire();
-    // Rifle and SMG keep firing while the button is held.
-    if (session.gun == Gun.rifle || session.gun == Gun.smg) {
+    // The rifle and SMG keep firing. The others need another press.
+    if (gunTuning[session.gun]!.holds) {
       _firing = Timer.periodic(
         Duration(milliseconds: gunTuning[session.gun]!.shotGap + 5),
         (_) => fire(),

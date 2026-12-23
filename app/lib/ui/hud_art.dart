@@ -20,6 +20,26 @@ class HudDot {
   final bool out;
 }
 
+/// One line of the list of eliminations.
+class KillLine {
+  const KillLine(
+    this.by,
+    this.gun,
+    this.to, {
+    this.byUs = false,
+    this.toUs = false,
+  });
+
+  /// Empty when a player's own grenade did it.
+  final String by;
+  final String gun, to;
+
+  /// Whether they are in this player's team.
+  final bool byUs, toUs;
+
+  static const height = 21.0;
+}
+
 /// Everything the match screen shows. The button editor uses a sample.
 class HudData {
   const HudData({
@@ -33,6 +53,9 @@ class HudData {
     this.time = '10:00',
     this.mine = 0,
     this.best = 0,
+    this.goal,
+    this.kills = const [],
+    this.out = false,
     this.sharing = false,
     this.recording = false,
     this.canRecord = true,
@@ -56,11 +79,13 @@ class HudData {
     HudItem.map =>
       '$me $radius ${[for (final d in dots) '${d.place} ${d.colour} ${d.out}']}',
     HudItem.message => '$noteName $noteGun $noteDamage $noteMine',
-    HudItem.score => '$time $mine $best',
+    HudItem.score => '$time $mine $best $goal',
+    // The list only ever grows.
+    HudItem.kills => '${kills.length}',
     HudItem.camera => '$sharing',
     HudItem.record => '$recording $canRecord',
     HudItem.stepOut => '$steppedOut',
-    HudItem.face || HudItem.swap => '',
+    HudItem.face => '',
     HudItem.body => '$health $hurt',
     HudItem.heal => '$heals $healing',
     HudItem.gunInHand => '${guns.$1} ${ammo.$1}',
@@ -83,6 +108,14 @@ class HudData {
     time: '09:42',
     mine: 18,
     best: 14,
+    goal: 30,
+    kills: [
+      KillLine('Rohan', 'rifle', 'Meera', byUs: true),
+      KillLine('Dev', 'sniper', 'Asha', toUs: true),
+      KillLine('Asha', 'smg', 'Kabir', byUs: true),
+      KillLine('Tara', 'grenade', 'Dev', byUs: true),
+      KillLine('Asha', 'shotgun', 'Meera', byUs: true),
+    ],
     health: 60,
     hurt: {BodyPart.body: 40, BodyPart.leftArm: 10},
     sharing: true,
@@ -97,6 +130,15 @@ class HudData {
   final bool noteMine;
   final String time;
   final int mine, best;
+
+  /// The score that ends the match, or null.
+  final int? goal;
+
+  /// Newest last.
+  final List<KillLine> kills;
+
+  /// Out of the match for now, so the controls are hidden.
+  final bool out;
   final bool sharing, recording, canRecord, steppedOut;
   final int health, fullHealth;
   final Map<BodyPart, int> hurt;
@@ -112,14 +154,30 @@ class HudData {
 
 /// Draws one item of the match screen at its design size.
 class HudPainter extends CustomPainter {
-  HudPainter(this.item, this.data, {this.heading, this.spin})
+  HudPainter(this.item, this.data, {this.heading, this.spin, this.charge})
     : super(repaint: Listenable.merge([heading, spin]));
   final HudItem item;
   final HudData data;
   final ValueNotifier<double>? heading;
 
-  /// Turns while reloading.
+  /// Turns while reloading, and runs while a slow gun gets ready.
   final Animation<double>? spin;
+
+  /// How ready the gun is, from 0 to 1.
+  final double Function()? charge;
+
+  /// Only of use to somebody who is playing.
+  static const controls = {
+    HudItem.message,
+    HudItem.body,
+    HudItem.heal,
+    HudItem.gunInHand,
+    HudItem.gunOnShoulder,
+    HudItem.grenade,
+    HudItem.aim,
+    HudItem.reload,
+    HudItem.fire,
+  };
 
   /// Weak phones get a plain shadow, which is much cheaper to draw.
   static bool soft = true;
@@ -135,6 +193,8 @@ class HudPainter extends CustomPainter {
     switch (item) {
       case HudItem.map:
         _map(canvas);
+      case HudItem.kills:
+        _kills(canvas);
       case HudItem.message:
         _message(canvas);
       case HudItem.score:
@@ -160,21 +220,21 @@ class HudPainter extends CustomPainter {
         _heal(canvas);
       case HudItem.gunInHand:
         _gun(canvas, data.guns.$1, data.ammo.$1, held: true);
-      case HudItem.swap:
-        _ring(canvas, const Offset(24, 24), 21);
+      case HudItem.gunOnShoulder:
+        _gun(canvas, data.guns.$2, data.ammo.$2, held: false);
+        // Tapping this gun takes it in the hand.
         _stroke(
           canvas,
           Path()
-            ..moveTo(15, 19)
-            ..lineTo(32, 19)
-            ..lineTo(27, 14)
-            ..moveTo(33, 29)
-            ..lineTo(16, 29)
-            ..lineTo(21, 34),
-          3,
+            ..moveTo(139, 15)
+            ..lineTo(156, 15)
+            ..lineTo(151, 10)
+            ..moveTo(157, 25)
+            ..lineTo(140, 25)
+            ..lineTo(145, 30),
+          2.6,
+          colour: Colors.white70,
         );
-      case HudItem.gunOnShoulder:
-        _gun(canvas, data.guns.$2, data.ammo.$2, held: false);
       case HudItem.grenade:
         _grenade(canvas);
       case HudItem.aim:
@@ -374,25 +434,87 @@ class HudPainter extends CustomPainter {
     );
   }
 
+  /// The newest four. All of them open with a tap.
+  void _kills(Canvas c) {
+    const most = 4;
+    final all = data.kills;
+    for (var i = 0; i < math.min(most, all.length); i++) {
+      paintKill(c, all[all.length - 1 - i], KillLine.height * (i + .5));
+    }
+    if (all.length > most) {
+      _text(
+        c,
+        'All ${all.length}',
+        const Offset(6, KillLine.height * most + 9),
+        13,
+        colour: Z.amber,
+      );
+    }
+  }
+
+  /// Name, gun, name, on a line [y] down.
+  void paintKill(Canvas c, KillLine k, double y) {
+    Color side(bool us) => us ? Z.team : const Color(0xFFFF8A90);
+    var x = 6.0;
+    if (k.by.isNotEmpty) {
+      x += _text(c, k.by, Offset(x, y), 14.5, max: 70, colour: side(k.byUs));
+      x += 7;
+    }
+    c.save();
+    if (k.gun == 'grenade') {
+      c
+        ..translate(x + 8, y - 1)
+        ..scale(.4);
+      _grenadeShape(c);
+      x += 21;
+    } else {
+      c
+        ..translate(x, y - 8)
+        ..scale(.27);
+      final gun = Gun.values.byName(k.gun);
+      _gunShape(c, gun);
+      x += gunPath(gun).getBounds().right * .27 + 7;
+    }
+    c.restore();
+    _text(c, k.to, Offset(x, y), 14.5, max: 70, colour: side(k.toUs));
+  }
+
+  /// Our score and the best other one in coloured boxes, with the time
+  /// between them. The camera still shows through a little.
   void _score(Canvas c) {
-    _text(c, data.time, const Offset(88, 17), 20, display: true, align: 0);
+    void side(double left, int n, Color colour) {
+      final box = RRect.fromRectAndRadius(
+        Rect.fromLTWH(left, 4, 56, 42),
+        const Radius.circular(11),
+      );
+      c
+        ..drawRRect(box.shift(const Offset(0, 1.5)), _shadow)
+        ..drawRRect(box, Paint()..color = colour);
+      _text(
+        c,
+        '$n',
+        Offset(left + 28, 25),
+        n > 99 ? 17 : 22,
+        display: true,
+        align: 0,
+      );
+    }
+
+    side(4, data.mine, const Color(0xFF1484D6));
+    side(180, data.best, const Color(0xFFE0323E));
+    final goal = data.goal;
     _text(
       c,
-      '${data.mine}',
-      const Offset(32, 17),
-      16,
+      data.time,
+      Offset(120, goal == null ? 25 : 18),
+      20,
       display: true,
-      align: 1,
-      colour: Z.team,
+      align: 0,
+      max: 112,
     );
-    _text(
-      c,
-      '${data.best}',
-      const Offset(144, 17),
-      16,
-      display: true,
-      colour: Z.hit,
-    );
+    if (goal != null) {
+      _text(c, 'First to $goal', const Offset(120, 39), 13.5, align: 0);
+    }
   }
 
   void _camera(Canvas c) {
@@ -803,8 +925,11 @@ class HudPainter extends CustomPainter {
 
   void _fire(Canvas c) {
     const at = Offset(62, 62);
-    final colour = data.canAct ? Z.amber : Colors.white54;
+    final ready = data.aimingGrenade ? 1.0 : charge?.call() ?? 1.0;
+    final waits = data.canAct && ready < 1;
+    final colour = data.canAct && !waits ? Z.amber : Colors.white54;
     _ring(c, at, 58, colour: colour, width: 4);
+    if (waits) _progress(c, at, 58, ready, Z.amber);
     c
       ..save()
       ..translate(62, 62)
@@ -870,6 +995,25 @@ class HudPainter extends CustomPainter {
   }
 }
 
+/// One line of the open list.
+class KillPainter extends CustomPainter {
+  const KillPainter(this.line, this.unit);
+  final KillLine line;
+  final double unit;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(unit);
+    HudPainter(
+      HudItem.kills,
+      const HudData(),
+    ).paintKill(canvas, line, KillLine.height / 2);
+  }
+
+  @override
+  bool shouldRepaint(KillPainter old) => old.line != line || old.unit != unit;
+}
+
 class CrosshairPainter extends CustomPainter {
   const CrosshairPainter({required this.colour, this.kick = 0});
   final Color colour;
@@ -932,6 +1076,7 @@ Future<ui.Image> paintHud(
     HudItem.stepOut,
   };
   for (final i in HudItem.values.toSet().difference(skipped)) {
+    if (data.out && HudPainter.controls.contains(i)) continue;
     final b = layout.box(i, size.width, size.height);
     canvas
       ..save()

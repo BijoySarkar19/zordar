@@ -75,7 +75,14 @@ class SettingsPanel extends StatelessWidget {
           ),
         ],
         right: [
-          const Head('Controls', first: true),
+          const Head('Match', first: true),
+          SwitchRow(
+            'Headshot blood',
+            note: 'A cartoon splash on a head you hit',
+            on: store.blood,
+            onChanged: (v) => store.change(() => store.blood = v),
+          ),
+          const Head('Controls'),
           if (game.info.volumeButton)
             SwitchRow(
               'Fire with the volume button',

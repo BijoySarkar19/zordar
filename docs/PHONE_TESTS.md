@@ -40,6 +40,13 @@ Play 5 minutes to the end. Heal, throw a grenade, swap guns, and let a player be
 
 **Pass:** B comes back, and both phones show the same final score. When the host closes, B counts down from 10 and shows the scores. This finishes phase 3.
 
+Also check the match screen:
+
+- Hold **Fire** with the rifle and the SMG. Do they keep firing? Do the shotgun and sniper fire once, with a ring that fills before the next shot?
+- Hit a head. Does the blood appear on the head, and stay there when the player moves?
+- Show the green screen after an elimination to somebody who does not know the game. Do they understand it without reading?
+- Tap the list below the map. Does it show every elimination?
+
 ## 4. The extras (one or two phones)
 
 - Turn on the front camera on both phones, then hit each other. Does the face box show the other player?

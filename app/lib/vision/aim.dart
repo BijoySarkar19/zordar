@@ -144,6 +144,14 @@ class Aim {
     return ((c.$1 / aspect, c.$2), body.size);
   }
 
+  /// The middle of somebody's head in shares of the picture, and half its
+  /// height in picture heights.
+  ({double x, double y, double radius})? head(Person p, double aspect) {
+    final body = _Body(p, aspect), c = body.head;
+    if (c == null || body.size <= 0) return null;
+    return (x: c.$1 / aspect, y: c.$2, radius: body.size * .28);
+  }
+
   double? distanceTo(Person p, double aspect) {
     final length = _Body(p, aspect).size;
     if (length < .005) return null;
@@ -177,6 +185,9 @@ class _Body {
     _j(Joint.rightHip),
   );
   late final (double, double)? middle = _mid(_shoulders, _hips);
+
+  late final (double, double)? head =
+      _mid(_j(Joint.leftEar), _j(Joint.rightEar)) ?? _j(Joint.nose);
 
   /// Shoulders to hips, as it would look standing straight. Somebody who bends
   /// over or turns looks shorter one way, so the longest clue is used. An
@@ -253,7 +264,7 @@ class _Body {
   ];
 
   double _headOff(double x, double y) {
-    final c = _mid(_j(Joint.leftEar), _j(Joint.rightEar)) ?? _j(Joint.nose);
+    final c = head;
     return c == null ? double.infinity : _far(c, (x, y)) - size * .28;
   }
 

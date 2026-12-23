@@ -17,6 +17,7 @@ import 'package:zordar/net/join_code.dart';
 import 'package:zordar/net/secure_link.dart';
 import 'package:zordar/rules/game_rules.dart';
 import 'package:zordar/screens/editor.dart';
+import 'package:zordar/screens/match_effects.dart';
 import 'package:zordar/screens/match_flow.dart';
 import 'package:zordar/screens/match_screen.dart';
 import 'package:zordar/store.dart';
@@ -351,6 +352,123 @@ void main() {
     await live(t, 700);
     expect(c.session.phase, PlayerPhase.lobby);
 
+    nav.pop();
+    await live(t, 900);
+    await t.runAsync(() async => rohan.dispose());
+    await wait(t, 3000);
+  });
+
+  testWidgets('a headshot splashes, and being out is clear without words', (
+    t,
+  ) async {
+    final game = newGame();
+    game.store.settings = game.store.settings.copy(
+      mode: GameMode.solo,
+      scoreLimit: () => 30,
+    );
+    await open(t, game, sizes['phone']!);
+    late MatchController c;
+    late PlayerSession rohan;
+    await t.runAsync(() async {
+      c = await MatchController.asHost(game);
+      final (a, b) = LocalLink.pair();
+      c.host!.connect(a);
+      rohan = PlayerSession(b, rules)
+        ..hello(name: 'Rohan', colour: 0, kit: const [Gun.sniper, Gun.shotgun]);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    final nav = t.state<NavigatorState>(find.byType(Navigator));
+    unawaited(nav.push(FadeRoute<void>((_) => MatchFlow(c))));
+    await live(t, 900);
+    await t.tap(find.text('Start match'));
+    await live(t, 8100);
+    expect(c.session.state, LifeState.alive);
+
+    // Rohan's face is in the crosshair.
+    void look() => phone
+      ..say(const AimMoved(0, 0, 90))
+      ..say(
+        PeopleSeen(
+          Frame(people: [_standing().moved(0, .3)], yaw: 0, pitch: 0),
+          light: 1,
+        ),
+      );
+    look();
+    expect(c.locked.value, BodyPart.head);
+    final head = c.headNear(Offset.zero, 844)!;
+    expect(head.at.distance, lessThan(1));
+    expect(head.radius, greaterThan(10));
+    await t.tap(find.bySemanticsLabel('Fire'));
+    await live(t, 200);
+    expect(rohan.health, 60);
+    expect(phone.sounds, contains('hit_head'));
+    await shoot(t, 'match-headshot');
+
+    // The button is held: the rifle goes on until Rohan is out.
+    look();
+    final hold = await t.startGesture(
+      t.getCenter(find.bySemanticsLabel('Fire')),
+    );
+    await live(t, 500);
+    await hold.up();
+    expect(rohan.state, LifeState.eliminated);
+    expect(c.session.kills.single.gun, 'rifle');
+    expect(rohan.kills.single.by.name, 'Asha');
+    await live(t, 5400);
+    while (rohan.state != LifeState.alive) {
+      await live(t, 100);
+    }
+
+    // Now Rohan wins one, while this player's finger is on the button.
+    phone.say(const PeopleSeen(Frame(people: [], yaw: 0, pitch: 0), light: 1));
+    rohan.fire(part: BodyPart.head);
+    await live(t, 1500);
+    final held = await t.startGesture(
+      t.getCenter(find.bySemanticsLabel('Fire')),
+    );
+    rohan.fire(part: BodyPart.head);
+    await live(t, 300);
+    expect(c.session.state, LifeState.eliminated);
+    expect(find.byType(DeathScene), findsOneWidget);
+    expect(find.bySemanticsLabel('Fire'), findsNothing);
+    expect(find.bySemanticsLabel('Step out'), findsOneWidget);
+    await shoot(t, 'match-death-1');
+    await held.up();
+    await live(t, 400);
+    await shoot(t, 'match-death-2');
+    await live(t, 1500);
+    await shoot(t, 'match-death-3');
+
+    final list = find.bySemanticsLabel('Show all 2 eliminations');
+    await t.tap(list);
+    await live(t, 100);
+    expect(find.text('2 so far'), findsOneWidget);
+    await t.tap(find.text('2 so far'));
+    await live(t, 100);
+    expect(list, findsOneWidget);
+
+    // A long match: the newest four show, and the rest open and scroll.
+    final (me, other) = (c.session.kills[0].by, c.session.kills[0].to);
+    c.session.kills = [
+      for (var i = 0; i < 30; i++)
+        Kill(
+          i.isEven ? me : other,
+          i.isEven ? other : me,
+          const ['rifle', 'smg', 'shotgun', 'sniper', 'grenade'][i % 5],
+        ),
+    ];
+    await live(t, 3500);
+    expect(c.session.state, LifeState.protected);
+    expect(find.byType(DeathScene), findsNothing);
+    final shots = c.session.ammo.first;
+    await live(t, 3300);
+    expect(c.session.state, LifeState.alive);
+    expect(c.session.ammo.first, shots, reason: 'the old press is over');
+    await shoot(t, 'match-list-short');
+    await t.tap(find.bySemanticsLabel('Show all 30 eliminations'));
+    await live(t, 200);
+    await shoot(t, 'match-list-all');
+    await t.drag(find.text('30 so far'), const Offset(0, -5));
     nav.pop();
     await live(t, 900);
     await t.runAsync(() async => rohan.dispose());

@@ -63,7 +63,8 @@ Encrypt match traffic with a key made from the match key. Check the size and con
 | `start` | Host | All | Start time and rules |
 | `shot` | Player | Host | Gun, hit area, outfit match, direction, time |
 | `hit` | Host | Attacker and hit player | Attacker, gun, area, damage, new health |
-| `eliminated`, `respawn` | Host | All | Player and time |
+| `eliminated`, `respawn` | Host | All | Player, attacker and gun |
+| `kills` | Host | A player who came back | The list of eliminations so far |
 | `grenadeThrow` | Player | Host | Landing spot and time left |
 | `grenadeWarn`, `grenadeBlast` | Host | Players nearby | Direction, distance and damage |
 | `heal`, `healCancel`, `swap`, `pickup` | Player | Host | Action |

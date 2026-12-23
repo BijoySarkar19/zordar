@@ -14,7 +14,11 @@ What was chosen while building the app, where the [product requirements](PRD.md)
 | When is a connection lost? | After 3 seconds without a word. Phones speak every 0.7 seconds | `tuning.dart` |
 | Picking up a gun you already carry | It fills that gun's magazine | `match_engine.dart` |
 
+| How fast does the rifle fire? | 5 shots a second while held. The SMG fires 7. The rifle does more damage and reaches further, so at the SMG's speed nobody would choose the SMG | `tuning.dart` |
+
 ## Changes to the plan
+
+**A calmer match screen.** After the first real matches, the separate swap button went away, because tapping the gun on the shoulder already did the same. The hit message moved beside the map, and the buttons on the right have more room. A saved layout keeps every place the player chose. `design/home-screen.html` and the pictures in `assets/readme` still show the first design.
 
 **One encrypted connection for everything.** The specification asked for reliable messages for events and fast ones for positions. Positions now use the reliable connection too. It is simpler and gives one place to check and encrypt messages. If the hotspot test shows delay, separate fast messages are the first thing to try.
 

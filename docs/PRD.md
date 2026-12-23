@@ -72,11 +72,13 @@ Each player has 100 health. The same values apply to everyone, and both players 
 | Shotgun, close range | 50 | 30 | 20 |
 | Sniper | 70 | 50 | 30 |
 
+The rifle and SMG keep firing while the button is held. The shotgun and sniper fire once for each press, and then need time before the next shot.
+
 No single shot eliminates a player with full health. These are starting values, to be tuned in playtests.
 
 ## Guns
 
-Each player chooses two guns before the match. One is in hand, one is on the shoulder, and a button swaps them. The choice is locked until the match ends.
+Each player chooses two guns before the match. One is in hand, one is on the shoulder, and tapping the one on the shoulder swaps them. The choice is locked until the match ends.
 
 No gun ever runs out of ammunition. Each gun has a magazine, and the player must reload when it is empty.
 
@@ -107,11 +109,16 @@ A living player can aim at an eliminated player up close and take one gun, plus 
 
 ## Match screen
 
-Everything is small, see-through and near the edges, with no filled boxes. A thin dark shadow keeps it readable.
+Everything is small, see-through and near the edges. Only the two scores have filled boxes. A thin dark shadow keeps the rest readable.
 
 - **Body image:** head, body, arms and legs are marked separately. White means no damage, yellow light and red heavy. Health is shown out of 100.
 - **Crosshair:** turns red on a player and names the part it is on: head, body, arm or leg.
+- **Scores:** the player's team in a blue box and the best other team in a red one, with the time between them. If there is a score limit, it is shown below the time.
 - **Hit message:** attacker's name, gun icon and damage.
+- **Eliminations:** below the map, who eliminated whom and with which gun. The newest four show, and a tap opens the whole list for this match.
+- **Headshot:** a cartoon splash of blood on the head that was hit, with its own sound. It can be turned off in Settings.
+- **Eliminated:** the screen turns green, the player's figure falls and its ghost floats up, and a ring fills until the respawn. It must be clear without reading. The controls are hidden until then.
+- **Next shot:** after a shotgun or sniper shot, a ring on the fire button fills until the gun is ready.
 - **Buttons:** see Button editor. Volume-button firing is optional.
 - **Always visible:** Step out and safety warnings cannot be made fully invisible.
 
