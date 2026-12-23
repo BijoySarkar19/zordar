@@ -31,6 +31,7 @@ Important changes to ZORDAR are listed here, newest first.
 - A 10-second countdown when the host or the connection is lost, after which the match ends
 - The name of the body part under the crosshair
 - How far each miss was off, in the hit test log
+- A **Contact us** page, which opens an email with the message filled in
 - A **Report a problem** page with a form, which fills in the report on GitHub
 - **Back to home** and a round button to the top on the website's pages, and a scroll bar in ZORDAR's colours
 

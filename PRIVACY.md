@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 22 December 2026
+Last updated: 23 December 2026
 
 This policy covers the official ZORDAR app and website. The app is still in development, so this describes how the first release will work. We will update it before release if anything changes.
 
@@ -45,6 +45,14 @@ If we ever add optional cookies, we will ask for your consent first.
 
 The download page asks GitHub for the newest version, so GitHub can see that your browser asked. Downloads come from GitHub, which has its own [privacy statement](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement).
 
+## If you email us
+
+Your message goes to an inbox at Gmail, which Google runs. We see your email address, your name if you give it, and what you write. We use them only to answer you and to fix what you report. We do not add you to a mailing list or pass your address on. Ask us to delete your messages and we will.
+
+The forms on the contact and report pages do not send or save anything. They open your own email or GitHub, and you decide whether to send.
+
+If you are under 18, ask a parent or guardian before you write to us.
+
 ## Your choices
 
 - Turn off camera, microphone or local network access in your phone's settings. The game cannot work without the back camera and the local network.
@@ -58,4 +66,4 @@ ZORDAR is open source, so other people can publish changed versions. This policy
 
 ## Questions
 
-Open an [issue on GitHub](https://github.com/BijoySarkar19/zordar/issues). Issues are public, so do not include private information.
+Write to us from the [contact page](https://zordar-game.vercel.app/contact). You can also open an [issue on GitHub](https://github.com/BijoySarkar19/zordar/issues), but issues are public, so do not include private information.

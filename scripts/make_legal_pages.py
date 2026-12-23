@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the website's Privacy, Terms, Safety and Licence pages from the documents.
 
-It also writes the same header and footer into the landing, download and report pages. Run it after
+It also writes the same header and footer into the landing, download, report and contact pages. Run it after
 changing PRIVACY.md, TERMS.md, SAFETY.md, a licence, or the header or footer below. With
 --check it changes nothing, and fails if a page is out of date.
 """
@@ -110,7 +110,7 @@ SOUND = '<button class="snd" id="snd" aria-pressed="true"><i><b></b><b></b><b></
 GET = '<a class="get" href="download.html">Download</a>'
 FOOTER = {
     "Game": [("./#play", "See it in play"), ("./#guns", "Guns"), ("./#faq", "Questions"), ("download.html", "Download")],
-    "Project": [(REPO, "Source code"), (f"{REPO}/blob/main/CONTRIBUTING.md", "Help to build it"), ("report.html", "Report a problem")],
+    "Project": [(REPO, "Source code"), (f"{REPO}/blob/main/CONTRIBUTING.md", "Help to build it"), ("report.html", "Report a problem"), ("contact.html", "Contact us")],
     "Rules": [(f"{name}.html", PAGES[name][1]) for name in PAGES],
 }
 
@@ -122,7 +122,9 @@ def header(name, logo):
     elif name == "download":
         links = [("#steps", "Install steps"), ("#devices", "Devices"), ("./#faq", "Questions"), (REPO, "GitHub")]
     elif name == "report":
-        links = [("#form", "Write a report"), (f"{REPO}/issues", "Known problems"), ("safety.html", "Safety"), ("./#faq", "Questions")]
+        links = [("#form", "Write a report"), (f"{REPO}/issues", "Known problems"), ("contact.html", "Contact us"), ("./#faq", "Questions")]
+    elif name == "contact":
+        links = [("#form", "Write to us"), ("report.html", "Report a problem"), ("privacy.html", "Privacy"), ("./#faq", "Questions")]
     else:
         links = [(f"{other}.html", PAGES[other][1]) for other in PAGES]
     menu = "".join(
@@ -217,7 +219,7 @@ def page(name, logos):
 
 
 def framed(name, logos):
-    """The landing, download or report page with the header and footer put in."""
+    """The landing, download, report or contact page with the header and footer put in."""
     text = (FOLDER / f"{name}.html").read_text(encoding="utf-8")
     for tag, new in (("header", header(name, logos[0])), ("footer", footer(logos[1]))):
         text, count = re.subn(rf"<{tag}[ >].*?</{tag}>", lambda _: new, text, flags=re.S)
@@ -230,7 +232,7 @@ def main():
     home = (ROOT / "website/landing/index.html").read_text(encoding="utf-8")
     logos = re.findall(r'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 160".*?</svg>', home, re.S)
     old = []
-    for name in ("index", "download", "report", *PAGES):
+    for name in ("index", "download", "report", "contact", *PAGES):
         text = page(name, logos) if name in PAGES else framed(name, logos)
         path = FOLDER / f"{name}.html"
         if path.exists() and path.read_text(encoding="utf-8") == text:
