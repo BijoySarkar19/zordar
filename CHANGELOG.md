@@ -48,6 +48,7 @@ Important changes to ZORDAR are listed here, newest first.
 
 ### Fixed
 
+- A shot held up by the network could make the host ignore the next one
 - The player who records now sees the recording sign too
 - A phone whose Wi-Fi went off could seem connected for minutes, and shots got no answer
 

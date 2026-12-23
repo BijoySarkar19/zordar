@@ -142,8 +142,16 @@ void main() {
     final seen = next<PeopleSeen>(60);
     await t.tap(find.text('Scan outfit'));
     await t.pump(const Duration(seconds: 1));
-    await seen;
+    // A slow device can deliver the last picture of the test before this one.
+    for (
+      var i = 0;
+      i < 40 && find.text('Scan your outfit').evaluate().isEmpty;
+      i++
+    ) {
+      await t.pump(const Duration(milliseconds: 250));
+    }
     expect(find.text('Scan your outfit'), findsOneWidget);
+    await seen;
     t.state<NavigatorState>(find.byType(Navigator)).popUntil((r) => r.isFirst);
     await t.pump(const Duration(seconds: 1));
   });
