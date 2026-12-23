@@ -68,7 +68,7 @@ Everything is in `website/landing`. Use plain, fast pages that work without Java
 - Add the site to Google Search Console after launch and submit the sitemap
 - Keep the `google-site-verification` tag on the landing page, and `google220d1e3d7cee1635.html`. The file proves to Google who owns the site, and must open without a redirect. For that reason `vercel.json` lists each page, so add a new page there too
 
-Do not use another game's name to attract visitors, and do not hide search words on a page. Search engines can remove a site for that.
+Two questions on the landing page and in the README compare ZORDAR with other laser tag games. Say only what their own store pages say, give the month it was checked, and check again before each release. Apart from that, do not use another game's name to attract visitors, and never hide search words on a page. Search engines can remove a site for that.
 
 ## Analytics and consent
 

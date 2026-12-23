@@ -155,6 +155,18 @@ That is the goal. Each player needs one phone or tablet and nothing else.
 </details>
 
 <details>
+<summary><b>How is ZORDAR different from other laser tag apps?</b></summary>
+<br>
+You can play without the internet, and there is no account, no advert and nothing to buy. Up to 12 people can play, and you move around real rooms. All the code is public, so anyone can check it or improve it. Light Wars AR takes up to 6 players and LegitLaser takes 2. Their store pages say that both need an internet connection and offer purchases. They are already in the app stores, while ZORDAR is still an early test version. We checked this in December 2026.
+</details>
+
+<details>
+<summary><b>Who are ZORDAR's competitors?</b></summary>
+<br>
+The closest are other phone games: Light Wars AR for Android and iPhone, and LegitLaser and Flash Tag AR for iPhone only. Laser tag sets such as Laser X and Nerf Laser Ops Pro are another choice, but you have to buy their blasters. ZORDAR is not connected with any of them.
+</details>
+
+<details>
 <summary><b>Does it need the internet?</b></summary>
 <br>
 Only to download it. Matches run over a shared Wi-Fi network or one player's hotspot.
