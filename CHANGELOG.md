@@ -63,6 +63,7 @@ Important changes to ZORDAR are listed here, newest first.
 
 ### Fixed
 
+- Two saves at the same moment no longer get in each other's way
 - The website showed the old gun damage. It now comes from `docs/game_rules.json`
 - A shot held up by the network could make the host ignore the next one
 - The player who records now sees the recording sign too
