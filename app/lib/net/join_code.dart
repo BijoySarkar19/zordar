@@ -20,6 +20,14 @@ class JoinCode {
   final Uint8List key;
   final int version;
 
+  /// The same host with the key of its next match.
+  JoinCode withKey(String text) => JoinCode(
+    addresses: addresses,
+    port: port,
+    key: base64Url.decode(text),
+    version: version,
+  );
+
   /// The short form to type by hand. Only the host has it.
   final String? typed;
 

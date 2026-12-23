@@ -57,7 +57,7 @@ import kotlin.math.atan
 data class CameraPlan(
     /** "pose" to find players, "qr" to read a code, or "none". */
     val back: String,
-    /** "off", "both" for both cameras at once, or "only" for the respawn wait. */
+    /** "off", "both" for both cameras at once, "only" for the respawn wait, or "scan" to look for people in it. */
     val front: String,
     val record: Boolean,
     val hd: Boolean,
@@ -159,7 +159,9 @@ class CameraEngine(
             facts = bindBoth(p, pair!!, wanted, film = false)
         }
         if (!both) {
-            if (wanted.front == "only") {
+            if (wanted.front == "scan") {
+                facts = lens(p.bindToLifecycle(owner, CameraSelector.DEFAULT_FRONT_CAMERA, seeing(wanted).build()).cameraInfo)
+            } else if (wanted.front == "only") {
                 p.bindToLifecycle(owner, CameraSelector.DEFAULT_FRONT_CAMERA, faceAnalysis())
             } else if (wanted.back != "none") {
                 facts = lens(bindBack(p, seeing(wanted), wanted))

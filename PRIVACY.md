@@ -15,8 +15,8 @@ This policy covers the official ZORDAR app and website. The app is still in deve
 | What | Why | Where it goes | How long it is kept |
 | --- | --- | --- | --- |
 | Back camera | To aim and detect hits | Stays on your phone | Not saved, unless you record |
-| Front camera | To show your reaction when you are hit, only if you turn this on | Sent over the local network to the attacker's phone, through the host's phone | Deleted after it plays. The host's phone does not save it |
-| Outfit scan | To tell players apart during a match | Shared with phones in the same match | Deleted when the match ends |
+| Front camera, for face reactions | To show your reaction when you are hit, only if you turn this on | Sent over the local network to the attacker's phone, through the host's phone | Deleted after it plays. The host's phone does not save it |
+| Outfit scan: the colours of your clothes and the shape of your body, only if you choose to scan | To tell players apart during a match | Shared with phones in the same match | Deleted when the match ends |
 | Motion sensors | To know which way the phone points | Shared with phones in the same match | Not saved |
 | Location (GPS) | To show players on the match map | Shared over the local network with the host and teammates. Opponents receive it only if the host turns that on, and everyone is told before the match | Deleted when the match ends |
 | Nickname | To show who is playing | Shared with phones in the same match | Kept on your phone until you change it |
@@ -25,7 +25,7 @@ This policy covers the official ZORDAR app and website. The app is still in deve
 
 The library that finds people in the picture normally sends usage reports to its maker, Google. We removed that part.
 
-The outfit scan looks at clothing colours. It is not used to recognise faces or to identify anyone outside the match.
+The outfit scan is your choice. It keeps a short list of numbers for the colours of your clothes, how wide your shoulders and hips are, and how long your legs are. You can use the back or the front camera. No picture is saved, your face is not used, and the numbers are not used to identify anyone outside the match.
 
 ## Recordings
 

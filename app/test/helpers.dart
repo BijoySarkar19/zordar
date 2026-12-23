@@ -12,6 +12,14 @@ final rules = GameRules.parse(
 List<double> outfit(int top, int legs) => [
   for (var i = 0; i < Outfit.bins; i++) i == top ? 1.0 : 0.0,
   for (var i = 0; i < Outfit.bins; i++) i == legs ? 1.0 : 0.0,
+  for (var i = 0; i < Outfit.shapes; i++) 0.0,
+];
+
+/// The same clothes on a body with these shoulders, hips and legs, compared
+/// with the trunk.
+List<double> dressed(List<double> clothes, List<double> shape) => [
+  ...clothes.take(Outfit.colours),
+  for (final v in shape) v / Outfit.mostShape,
 ];
 
 List<Json> to(List<Out> out, String id) => [

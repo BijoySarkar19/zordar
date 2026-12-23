@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -10,25 +11,40 @@ import 'typed_code.dart';
 
 /// Listens on the local network and passes each phone to the host session.
 class HostServer {
-  HostServer._(this._server, this.session, this.key, this._secret);
+  HostServer._(this._server, this.session, this._newSecret);
 
   static const _maxOpen = 24;
 
   final ServerSocket _server;
   final HostSession session;
-  final Uint8List key;
-  final int _secret;
+  final int Function() _newSecret;
+
+  /// What this match's code holds. Both change for every match.
+  late Uint8List key;
+  late int _secret;
   final Set<SecureLink> _open = {};
 
   int get port => _server.port;
 
-  static Future<HostServer> start(HostSession session) async {
-    final secret = TypedCode.newSecret();
-    final key = await TypedCode.matchKey(secret);
-    final host = HostServer._(await _bind(), session, key, secret);
+  /// [newSecret] can leave out the ones this phone has used before.
+  static Future<HostServer> start(
+    HostSession session, {
+    int Function() newSecret = TypedCode.newSecret,
+  }) async {
+    final host = HostServer._(await _bind(), session, newSecret);
+    await host.renew();
     final server = host._server;
     server.listen(host._accept, onError: (_) {});
     return host;
+  }
+
+  /// Makes a new code. The old one stops working, and phones that are already
+  /// connected stay.
+  Future<void> renew() async {
+    final secret = _newSecret();
+    key = await TypedCode.matchKey(secret);
+    _secret = secret;
+    session.key = base64Url.encode(key);
   }
 
   /// Uses one of the few ports that fit in the code people type. If all are

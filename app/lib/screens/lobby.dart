@@ -112,8 +112,9 @@ class _LobbyViewState extends State<LobbyView> {
                   Reveal(
                     order: 4,
                     child: Text(
-                      'Scan everyone before you start. Clear the floor, keep '
-                      'the lights on, and walk.',
+                      'Scanning is your choice. It helps the game tell '
+                      'players apart. Clear the floor, keep the lights on, '
+                      'and walk.',
                       style: ZText.body(14.5, color: Z.soft),
                     ),
                   ),

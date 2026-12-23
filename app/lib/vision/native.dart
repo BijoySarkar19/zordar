@@ -67,7 +67,9 @@ class CameraFacts {
 
 enum BackCamera { pose, qr, none }
 
-enum FrontCamera { off, both, only }
+/// [scan] shows the front camera instead of the back one and looks for people
+/// in it, for a player who scans themselves.
+enum FrontCamera { off, both, only, scan }
 
 class CameraPlan {
   const CameraPlan({
@@ -109,7 +111,7 @@ sealed class PhoneEvent {
   const PhoneEvent();
 }
 
-/// Everyone the back camera sees.
+/// Everyone the camera sees.
 class PeopleSeen extends PhoneEvent {
   const PeopleSeen(
     this.frame, {
@@ -238,10 +240,11 @@ class NativePhone extends Phone {
       Frame(
         people: [
           for (final p in e['people']! as List)
-            Person(
-              ((p as Map)['points'] as List).cast<double>(),
-              (p['outfit'] as List).cast<double>(),
-            ),
+            if (((p as Map)['points'] as List).cast<double>() case final points)
+              Person(points, [
+                ...(p['outfit'] as List).cast<double>(),
+                ...bodyShape(points, _d(e['aspect'])),
+              ]),
         ],
         yaw: (e['yaw'] as num?)?.toDouble(),
         pitch: (e['pitch'] as num?)?.toDouble(),

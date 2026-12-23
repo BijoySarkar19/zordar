@@ -3,7 +3,7 @@ import '../match/target_resolver.dart';
 import '../rules/game_rules.dart';
 
 /// Players must run the same version. Raise this when messages or rules change.
-const protocolVersion = 4;
+const protocolVersion = 5;
 
 typedef _Check = bool Function(Object? v);
 
@@ -74,7 +74,8 @@ final _players = _list(_json, 0, 12);
 
 /// What the host may send. A player checks these too.
 final Map<String, Map<String, _Check>> _fromHost = {
-  'welcome': {'id': _id, 'token': _text(40)},
+  'welcome': {'id': _id, 'token': _text(40), 'key': _orNull(_text(40))},
+  'code': {'key': _orNull(_text(40))},
   'refuse': {'why': _text(20)},
   'lobby': {
     'mode': _oneOf(GameMode.values),

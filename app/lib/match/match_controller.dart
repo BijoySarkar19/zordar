@@ -144,7 +144,10 @@ class MatchController extends ChangeNotifier {
 
   static Future<MatchController> asHost(Game game) async {
     final host = HostSession(game.rules, game.store.settings);
-    final server = await HostServer.start(host);
+    final server = await HostServer.start(
+      host,
+      newSecret: game.store.newMatchSecret,
+    );
     final (a, b) = LocalLink.pair();
     host
       ..connect(a)
@@ -247,6 +250,22 @@ class MatchController extends ChangeNotifier {
     if (next == null || _disposed) return;
     code = next;
     notifyListeners();
+  }
+
+  bool _renewing = false;
+
+  /// Back to the lobby for another match, which gets its own code.
+  Future<void> playAgain() async {
+    if (_renewing || _disposed) return;
+    _renewing = true;
+    try {
+      await server?.renew();
+      if (_disposed) return;
+      await refreshCode();
+      host?.again();
+    } finally {
+      _renewing = false;
+    }
   }
 
   /// Players who are out and may still have something to pick up.
@@ -729,6 +748,9 @@ class MatchController extends ChangeNotifier {
   void _onMessage(Json m) {
     final me = session.id;
     switch (m['t']) {
+      case 'welcome' || 'code':
+        final key = m['key'] as String?;
+        if (!isHost && key != null) code = code?.withKey(key);
       case 'countdown':
         eliminatedBy = null;
         note = null;

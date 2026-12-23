@@ -42,6 +42,10 @@ What was chosen while building the app, where the [product requirements](PRD.md)
 
 **A code to type.** The host's lobby shows 12 letters and digits under the picture code, for a phone that cannot scan. They hold the end of the host's address, one of 16 ports, a secret and a check for typing mistakes. The start of the address comes from the guest's own address, because both are on the same network. On a very large network, such as some offices, it may not find the host, but scanning still works. The match key is worked out from the secret, slowly on purpose, so that someone listening to the network cannot quickly try every secret.
 
+**No code comes again.** Each match has a random secret, one of about 550 billion. The host's phone remembers the ones it used and never picks them again. Two different phones cannot compare theirs, because there is no server, so between phones it is only extremely unlikely. An old code opens nothing, because its key is gone.
+
+**Body shape, not faces.** The scan also keeps three numbers: how wide the shoulders and hips are, and how long the legs are, compared with the trunk. They come from the points the detector already finds. They count for little, because they change as people turn and bend, so only a big difference can decide between the same clothes. How much they help is not measured yet. The face is left out. A description of a face that can pick out a person is sensitive data, players can be as young as 13, and at 5 metres a face is only a few points wide in the picture.
+
 **The host arranges the teams.** Teams are mixed again each time somebody joins or leaves the lobby. This stops once the host moves, swaps or shuffles players, or a match starts, so the host's work is never undone. After that a new player goes to the team with the most room, or to a new team when one is needed, and **Play again** keeps the teams. No message from another phone can change a team.
 
 **Back asks first.** On Home it asks before closing the game. In a lobby or a match it asks before leaving. During a match the question is see-through, and the match does not wait. **Step out** has its own button.
@@ -52,4 +56,4 @@ What was chosen while building the app, where the [product requirements](PRD.md)
 
 - The map has one fixed scale, so the far side of a large outdoor arena can lie past its edge.
 - Indoor positions become less certain with every step. The dots grow and fade to show it.
-- Outfits are told apart by colour only. Two players in the same colours will be confused, and the shot then counts as a miss.
+- Outfits are told apart by colour, with a little help from body shape. Two players of similar build in the same colours will be confused, and the shot then counts as a miss.

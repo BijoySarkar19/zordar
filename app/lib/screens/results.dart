@@ -57,7 +57,7 @@ class ResultsView extends StatelessWidget {
         end: Row(
           children: [
             if (match.isHost && !s.lost) ...[
-              _Top('Play again', hot: true, onTap: match.host!.again),
+              _Top('Play again', hot: true, onTap: match.playAgain),
               const SizedBox(width: 10),
             ],
             _Top('Home', onTap: onLeave),
