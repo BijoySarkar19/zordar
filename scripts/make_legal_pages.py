@@ -7,6 +7,7 @@ changing PRIVACY.md, TERMS.md, SAFETY.md, a licence, or the header or footer bel
 """
 
 import html
+import json
 import re
 import sys
 from pathlib import Path
@@ -109,7 +110,7 @@ MENU = '<button class="mb" type="button" aria-label="Menu" aria-expanded="false"
 SOUND = '<button class="snd" id="snd" aria-pressed="true"><i><b></b><b></b><b></b></i><span>Sound on</span></button>'
 GET = '<a class="get" href="download.html">Download</a>'
 FOOTER = {
-    "Game": [("./#play", "See it in play"), ("./#guns", "Guns"), ("./#faq", "Questions"), ("download.html", "Download")],
+    "Game": [("./#play", "See it in play"), ("./#guns", "Guns"), ("laser-tag-at-home.html", "Laser tag at home"), ("./#faq", "Questions"), ("download.html", "Download")],
     "Project": [(REPO, "Source code"), (f"{REPO}/blob/main/CONTRIBUTING.md", "Help to build it"), ("report.html", "Report a problem"), ("contact.html", "Contact us")],
     "Rules": [(f"{name}.html", PAGES[name][1]) for name in PAGES],
 }
@@ -121,6 +122,8 @@ def header(name, logo):
         links = [("#play", "See it"), ("#guns", "Guns"), ("#build", "Build it"), ("#faq", "Questions")]
     elif name == "download":
         links = [("#steps", "Install steps"), ("#devices", "Devices"), ("./#faq", "Questions"), (REPO, "GitHub")]
+    elif name == "laser-tag-at-home":
+        links = [("#start", "Start a match"), ("#players", "Players"), ("safety.html", "Safety"), ("./#faq", "Questions")]
     elif name == "report":
         links = [("#form", "Write a report"), (f"{REPO}/issues", "Known problems"), ("contact.html", "Contact us"), ("./#faq", "Questions")]
     elif name == "contact":
@@ -225,6 +228,17 @@ def framed(name, logos):
         text, count = re.subn(rf"<{tag}[ >].*?</{tag}>", lambda _: new, text, flags=re.S)
         if count != 1:
             sys.exit(f"{name}.html needs one {tag}, and has {count}")
+    if name == "index":
+        rules = json.loads((ROOT / "docs/game_rules.json").read_text(encoding="utf-8"))["damage"]
+        for gun, title in (("rifle", "Rifle"), ("smg", "SMG"), ("shotgun", "Shotgun"), ("sniper", "Sniper")):
+            bars = "".join(
+                f'<span>{part.title()}<i style="--v:{value}%"></i><b>{value}</b></span>' for part, value in rules[gun].items()
+            )
+            text, count = re.subn(
+                rf'(<h3>{title}</h3><span class="dmg">)(?:<span>.*?</span>)+(?=</span>)', lambda m: m[1] + bars, text
+            )
+            if count != 1:
+                sys.exit(f"index.html needs one damage list for the {title}, and has {count}")
     return text
 
 
@@ -232,7 +246,7 @@ def main():
     home = (ROOT / "website/landing/index.html").read_text(encoding="utf-8")
     logos = re.findall(r'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 160".*?</svg>', home, re.S)
     old = []
-    for name in ("index", "download", "report", "contact", *PAGES):
+    for name in ("index", "download", "laser-tag-at-home", "report", "contact", *PAGES):
         text = page(name, logos) if name in PAGES else framed(name, logos)
         path = FOLDER / f"{name}.html"
         if path.exists() and path.read_text(encoding="utf-8") == text:

@@ -54,6 +54,10 @@ Everything is in `website/landing`. Use plain, fast pages that work without Java
 - The website sends and keeps nothing. `PRIVACY.md` says what happens to emails
 - The address is in `contact.html` and `contact.js`. Change both
 
+## Guide page
+
+`laser-tag-at-home.html` answers what people search for before they know the name ZORDAR. Keep it useful and true. Change its date in the page and in `sitemap.xml` when its text changes.
+
 ## Search
 
 - One clear title and description for each page
