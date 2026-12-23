@@ -38,6 +38,8 @@
 3. Everyone reads the safety screen, taps **OK** and scans their outfit, so the game can tell players apart.
 4. Fire, take cover, heal, respawn, repeat.
 
+New to it? Read [how to play laser tag at home with your phones](https://zordar-game.vercel.app/laser-tag-at-home).
+
 ## The home screen
 
 <p align="center">

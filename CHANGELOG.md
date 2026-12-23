@@ -20,6 +20,7 @@ Important changes to ZORDAR are listed here, newest first.
 - 29 original sounds, made by a program in this repository
 - An iPhone and iPad version of the camera, sensors and sound code. It cannot record yet
 - The download page
+- A guide on the website: how to play laser tag at home with your phones
 - Privacy, Terms, Safety and Licence pages on the website, made from the documents here
 - A Docker image and Kubernetes file for running the website
 - A workflow that signs a release and leaves it as a draft
@@ -48,6 +49,7 @@ Important changes to ZORDAR are listed here, newest first.
 
 ### Fixed
 
+- The website showed the old gun damage. It now comes from `docs/game_rules.json`
 - A shot held up by the network could make the host ignore the next one
 - The player who records now sees the recording sign too
 - A phone whose Wi-Fi went off could seem connected for minutes, and shots got no answer
