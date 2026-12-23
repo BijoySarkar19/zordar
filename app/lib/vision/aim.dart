@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../match/target_resolver.dart';
 import '../rules/game_rules.dart';
 import '../rules/geometry.dart';
 
@@ -22,6 +23,8 @@ class Person {
 
   /// x, y and score for each joint.
   final List<double> points;
+
+  /// See [Outfit].
   final List<double> outfit;
 
   Person moved(double right, double down) => Person([
@@ -158,6 +161,31 @@ class Aim {
     // Heights in the picture grow as the tangent of the angle.
     return _torso / (length * 2 * math.tan(rad(down / 2)));
   }
+}
+
+/// The shape numbers for [Outfit], from the points on a body.
+List<double> bodyShape(List<double> points, double aspect) {
+  final b = _Body(Person(points, const []), aspect);
+  final ls = b._j(Joint.leftShoulder), rs = b._j(Joint.rightShoulder);
+  final lh = b._j(Joint.leftHip), rh = b._j(Joint.rightHip);
+  const none = [0.0, 0.0, 0.0];
+  if (ls == null || rs == null || lh == null || rh == null) return none;
+  double far((double, double) p, (double, double) q) =>
+      math.sqrt(math.pow(p.$1 - q.$1, 2) + math.pow(p.$2 - q.$2, 2));
+  final trunk = far(_Body._mid(ls, rs)!, _Body._mid(lh, rh)!);
+  if (trunk < .02) return none;
+  var legs = 0.0;
+  for (final (hip, knee, ankle) in [
+    (lh, b._j(Joint.leftKnee), b._j(Joint.leftAnkle)),
+    (rh, b._j(Joint.rightKnee), b._j(Joint.rightAnkle)),
+  ]) {
+    if (knee == null || ankle == null) continue;
+    legs = math.max(legs, far(hip, knee) + far(knee, ankle));
+  }
+  return [
+    for (final v in [far(ls, rs), far(lh, rh), legs])
+      (v / trunk / Outfit.mostShape).clamp(0, 1).toDouble(),
+  ];
 }
 
 /// Uses picture heights as the unit in both directions.

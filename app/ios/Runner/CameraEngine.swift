@@ -127,9 +127,11 @@ final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
   private func addBack(
     to session: AVCaptureSession, both: Bool, turned: AVCaptureVideoOrientation, facts: inout [String: Any]
   ) -> Bool {
-    guard let input = input(.back, both: both), session.canAddInput(input) else { return false }
+    // A player who scans themselves uses the front camera in its place.
+    let position: AVCaptureDevice.Position = plan.front == "scan" ? .front : .back
+    guard let input = input(position, both: both), session.canAddInput(input) else { return false }
     session.addInputWithNoConnections(input)
-    guard let port = input.ports(for: .video, sourceDeviceType: input.device.deviceType, sourceDevicePosition: .back).first
+    guard let port = input.ports(for: .video, sourceDeviceType: input.device.deviceType, sourceDevicePosition: position).first
     else { return false }
     backDevice = input.device
 

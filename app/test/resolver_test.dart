@@ -56,8 +56,41 @@ void main() {
     );
   });
 
+  test('body shape separates the same clothes only when it differs a lot', () {
+    final clothes = outfit(2, 3);
+    String? who(List<double> other) => TargetResolver.resolve(
+      Sighting(outfit: dressed(clothes, [.7, .45, 1.6])),
+      [
+        Candidate('same', outfit: dressed(clothes, [.72, .46, 1.65])),
+        Candidate('other', outfit: dressed(clothes, other)),
+      ],
+    )?.id;
+    expect(who([.78, .5, 1.75]), isNull);
+    expect(who([1.4, 1.0, 2.8]), 'same');
+    // Colours matter more than shape.
+    final m = TargetResolver.resolve(
+      Sighting(outfit: dressed(clothes, [.7, .45, 1.6])),
+      [
+        Candidate('clothes', outfit: dressed(clothes, [1.4, 1.0, 2.8])),
+        Candidate('shape', outfit: dressed(outfit(7, 8), [.7, .45, 1.6])),
+      ],
+    );
+    expect(m?.id, 'clothes');
+  });
+
+  test('a part hidden in some pictures is averaged over the others', () {
+    final a = Outfit.average([
+      dressed(outfit(2, 3), [.8, .4, 0]),
+      dressed(outfit(2, 3), [.6, .4, 1.6]),
+    ]);
+    expect(a, hasLength(Outfit.length));
+    expect(a[24] * Outfit.mostShape, closeTo(.7, 1e-9));
+    expect(a[26] * Outfit.mostShape, closeTo(1.6, 1e-9));
+    expect(Outfit.shapeLike(a, outfit(2, 3)), isNull);
+  });
+
   test('hidden legs are ignored, not counted against', () {
-    final top = [...outfit(2, 3).take(12), ...List.filled(12, 0.0)];
+    final top = [...outfit(2, 3).take(12), ...List.filled(15, 0.0)];
     expect(Outfit.similarity(top, outfit(2, 7)), 1);
   });
 }

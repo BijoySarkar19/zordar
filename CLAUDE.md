@@ -35,7 +35,7 @@ If two files disagree, `docs/PRD.md` wins. Say so and fix the other file.
 - Never send camera, face, location or player data to the internet. There is no server, account, advert or analytics in the app.
 - The host phone decides every hit, health value and score.
 - Opponents' positions go to other players only when the host turned that option on. Enforce this in what is sent, not only in what is drawn.
-- The front camera is off at first. When it is off, capture nothing and hide the face box completely.
+- The front camera is off at first. When it is off, capture nothing and hide the face box completely. The one exception is the outfit scan, while a player who chose the front camera has that screen open. Never describe or recognise a face.
 - The whole app is locked to landscape.
 - There is no pause. Warnings show only on the affected phone while the match continues.
 - Everything on the match screen is small and see-through, with no filled boxes, except the two behind the scores.

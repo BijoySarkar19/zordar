@@ -16,15 +16,16 @@ If Android says **App not installed**, remove the old ZORDAR first, then install
 2. Look at Home, Guns, Settings and Buttons. Does anything overlap or look wrong?
 3. Turn the sound up and play **Practice**. Do the shots and hits sound good?
 
-4. Press **Host**, then **Open lobby**, then **Scan outfit**. Point the phone at someone. Does the circle fill?
-5. Press the phone's Back button in the lobby and on Home. Does it ask before it leaves?
+4. Press **Host**, then **Open lobby**, then **Scan outfit**. Point the phone at someone. Does the line around the frame fill?
+5. Scan again with **Use the front camera**. Lean the phone on something and stand 2 metres back. Do you see yourself, and does it finish?
+6. Press the phone's Back button in the lobby and on Home. Does it ask before it leaves?
 
 **Pass:** nothing crashes, and it stays sideways. This finishes phase 1.
 
 ## 2. The hit test (two phones, 20 minutes)
 
 1. On phone A turn on the hotspot. Connect phone B to it.
-2. On A press **Host**. On B press **Join** and scan the code. Do it once more with **Type the code instead**. Start a Solo match.
+2. On A press **Host**. On B press **Join** and scan the code. Do it once more with **Type the code instead**. Start a Solo match. After a match, press **Play again**: is the code new, and is B still in the lobby?
 3. Stand 5 metres apart in normal room light. B stands still.
 4. A aims at B and fires 10 shots, one at a time. Count the ones that hit.
 5. On A, open **Settings**, then **Hit test log**, and copy the report.

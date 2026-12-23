@@ -35,7 +35,7 @@
 
 1. One player hosts and picks the mode, arena and match time: 5, 10 (recommended), 15, 20 or 30 minutes.
 2. Friends connect to the same Wi-Fi or hotspot, scan the host's code, type a nickname and choose two guns.
-3. Everyone reads the safety screen, taps **OK** and scans their outfit, so the game can tell players apart.
+3. Everyone reads the safety screen, taps **OK** and can scan their outfit, so the game can tell players apart.
 4. Fire, take cover, heal, respawn, repeat.
 
 New to it? Read [how to play laser tag at home with your phones](https://zordar-game.vercel.app/laser-tag-at-home).

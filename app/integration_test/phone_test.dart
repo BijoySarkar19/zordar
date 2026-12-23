@@ -156,6 +156,12 @@ void main() {
     }
     expect(find.text('Scan your outfit'), findsOneWidget);
     await seen;
+    final front = next<PeopleSeen>(60);
+    await t.ensureVisible(find.text('Use the front camera'));
+    await t.tap(find.text('Use the front camera'));
+    await t.pump(const Duration(seconds: 1));
+    await front;
+    expect(find.textContaining('did not start'), findsNothing);
     t.state<NavigatorState>(find.byType(Navigator)).popUntil((r) => r.isFirst);
     await t.pump(const Duration(seconds: 1));
   });

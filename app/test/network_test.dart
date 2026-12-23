@@ -232,6 +232,33 @@ void main() {
       expect(session.seats, hasLength(1));
     });
 
+    test('every match has its own code, and players keep up', () async {
+      final a = await join('Asha'), old = server.key;
+      final keys = <Object?>[];
+      a.events.listen((m) {
+        if (m['t'] == 'code') keys.add(m['key']);
+      });
+      await until(() => a.phase == PlayerPhase.lobby);
+      session.phase = HostPhase.results;
+      await server.renew();
+      session.again();
+      await until(() => keys.isNotEmpty);
+      expect(server.key, isNot(old));
+      final code = JoinCode(
+        addresses: const ['127.0.0.1'],
+        port: server.port,
+        key: old,
+      ).withKey(keys.single! as String);
+      expect(code.key, server.key);
+
+      final late = await join('Eve', key: old);
+      await until(() => late.lost);
+      expect(session.seats, hasLength(1), reason: 'the old code is dead');
+      final b = await join('Dev', key: code.key);
+      await until(() => b.phase == PlayerPhase.lobby);
+      expect(a.lost, isFalse);
+    });
+
     test('the wrong key gets nowhere', () async {
       final p = await join('Eve', key: JoinCode.newKey());
       await until(() => p.lost);

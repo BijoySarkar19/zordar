@@ -51,7 +51,7 @@ The host's code holds its local address, port and match key. It is shown as a pi
 
 ### Security
 
-Encrypt match traffic with a key made from the match key. Check the size and content of every message, and ignore bad ones. A new key is made for each match.
+Encrypt match traffic with a key made from the match key. Check the size and content of every message, and ignore bad ones. A new key is made for each match. After **Play again** the host sends it to the players who are still connected, over their encrypted links.
 
 ### Messages
 
@@ -59,7 +59,8 @@ Encrypt match traffic with a key made from the match key. Check the size and con
 | --- | --- | --- | --- |
 | `hello` | Player | Host | Nickname, avatar, guns, version |
 | `lobby` | Host | All | Players, teams and settings. Only the host's own screen can change a team |
-| `outfit` | Player | Host, then all | Small colour description, deleted after the match |
+| `outfit` | Player | Host | Small description of clothes and body shape, deleted after the match. Optional |
+| `code` | Host | All | The key of the next match, after Play again |
 | `start` | Host | All | Start time and rules |
 | `shot` | Player | Host | Gun, hit area, outfit match, direction, time |
 | `hit` | Host | Attacker and hit player | Attacker, gun, area, damage, new health |
@@ -82,8 +83,8 @@ If a player disconnects, hold their place for 10 seconds. If the host is silent 
 1. The back camera runs detection all the time, about 10 to 15 times a second, less on weak phones (**to test**).
 2. On firing, take the newest detection and move it by how far the phone has turned since.
 3. Check whether the centre of the screen is on the head, body or a limb. If not, it is a miss.
-4. Make a colour description of that person's clothes and send it with the shot.
-5. The host scores each living opponent using the outfit match, the attacker's direction, the players' rough positions, and whether the opponent's phone is pointing back.
+4. Make a small description of that person's clothes and body shape, and send it with the shot.
+5. The host scores each living opponent using the clothes, a little of the body shape, the attacker's direction, the players' rough positions, and whether the opponent's phone is pointing back.
 6. If the best match is clearly ahead of the second, count the hit. If not, it is a miss.
 
 Never use face recognition.

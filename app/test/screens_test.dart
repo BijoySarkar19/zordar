@@ -12,6 +12,7 @@ import 'package:zordar/match/host_session.dart';
 import 'package:zordar/match/match_controller.dart';
 import 'package:zordar/match/match_engine.dart';
 import 'package:zordar/match/player_session.dart';
+import 'package:zordar/match/target_resolver.dart';
 import 'package:zordar/net/host_server.dart';
 import 'package:zordar/net/join_code.dart';
 import 'package:zordar/net/secure_link.dart';
@@ -763,6 +764,66 @@ void main() {
     await t.tap(find.text('Not now'));
     await live(t, 600);
     nav.pop();
+    await live(t, 700);
+    await wait(t, 3000);
+  });
+
+  testWidgets('scanning with the front camera, or not at all', (t) async {
+    final game = newGame();
+    game.store.settings = game.store.settings.copy(mode: GameMode.solo);
+    await open(t, game, sizes['phone']!);
+    late MatchController c;
+    late PlayerSession guest;
+    await t.runAsync(() async {
+      c = await MatchController.asHost(game);
+      final (a, b) = LocalLink.pair();
+      c.host!.connect(a);
+      guest = PlayerSession(b, rules)
+        ..hello(name: 'Rohan', colour: 1, kit: const [Gun.rifle, Gun.smg]);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    final nav = t.state<NavigatorState>(find.byType(Navigator));
+    unawaited(nav.push(FadeRoute<void>((_) => MatchFlow(c))));
+    await live(t, 900);
+    await t.tap(find.text('Scan outfit'));
+    await live(t, 700);
+    expect(phone.plans.last.front, FrontCamera.off);
+    await shoot(t, 'scan-back');
+    await t.ensureVisible(find.text('Use the front camera'));
+    await t.tap(find.text('Use the front camera'));
+    await live(t, 300);
+    expect(phone.plans.last.front, FrontCamera.scan);
+    await shoot(t, 'scan-front');
+    // Somebody whose clothes are hidden does not count.
+    final bare = Person(_standing().points, List.filled(Outfit.length, 0));
+    for (var i = 0; i < 15; i++) {
+      phone.say(PeopleSeen(Frame(people: [bare])));
+    }
+    await live(t, 100);
+    expect(find.text('Got it'), findsNothing);
+    for (var i = 0; i < 12; i++) {
+      phone.say(PeopleSeen(Frame(people: [_standing()])));
+    }
+    await live(t, 200);
+    expect(find.text('Got it'), findsOneWidget);
+    await live(t, 1600);
+    expect(find.text('Outfit scanned'), findsOneWidget);
+    expect(phone.stops, greaterThan(0));
+
+    // The other player did not scan, and the match still starts.
+    expect(c.session.players.map((p) => p.scanned), [true, false]);
+    final code = c.code?.encode();
+    await t.tap(find.text('Start match'));
+    await live(t, 4200);
+    expect(c.session.phase, PlayerPhase.playing);
+    c.host!.endMatch();
+    await live(t, 1500);
+    await t.runAsync(c.playAgain);
+    await live(t, 900);
+    expect(c.session.phase, PlayerPhase.lobby);
+    if (code != null) expect(c.code!.encode(), isNot(code));
+    guest.dispose();
+    nav.popUntil((r) => r.isFirst);
     await live(t, 700);
     await wait(t, 3000);
   });

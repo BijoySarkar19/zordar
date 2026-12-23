@@ -48,6 +48,10 @@ class HostSession {
   MatchSettings settings;
   final int Function() now;
   final Map<String, Seat> seats = {};
+
+  /// The key in the code. Players who are already here need the new one to come
+  /// back after a lost connection. Null in tests without a network.
+  String? key;
   final _random = Random.secure();
   HostPhase phase = HostPhase.lobby;
   MatchEngine? engine;
@@ -158,17 +162,24 @@ class HostSession {
       _guns(m['guns']),
     )..link = link;
     seats[seat.id] = seat;
-    link.send({'t': 'welcome', 'id': seat.id, 'token': seat.token});
+    _welcome(seat);
     _joined(seat);
     _sendLobby();
     return seat;
   }
 
+  void _welcome(Seat seat) => seat.link?.send({
+    't': 'welcome',
+    'id': seat.id,
+    'token': seat.token,
+    'key': key,
+  });
+
   Seat? _rejoin(Seat seat, Link link) {
     final old = seat.link;
     seat.link = link;
     old?.close();
-    link.send({'t': 'welcome', 'id': seat.id, 'token': seat.token});
+    _welcome(seat);
     final back = engine?.reconnected(seat.id, now());
     if (phase == HostPhase.playing && back == null) {
       link
@@ -412,6 +423,7 @@ class HostSession {
     phase = HostPhase.lobby;
     engine = null;
     seats.removeWhere((_, s) => s.link == null);
+    _all({'t': 'code', 'key': key});
     _sendLobby();
   }
 

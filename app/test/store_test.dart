@@ -41,6 +41,18 @@ void main() {
     expect(b.toJson(), a.toJson());
   });
 
+  test('a match secret is never used twice on one phone', () async {
+    final a = Store(rules, file);
+    expect(a.newMatchSecret(() => 7), 7);
+    await a.save();
+    final b = Store(rules, file);
+    await b.load();
+    final picks = [7, 7, 9].iterator;
+    expect(b.newMatchSecret(() => (picks..moveNext()).current), 9);
+    // The timer that saves would outlive this test's folder.
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  });
+
   test('a damaged file does not stop the game', () async {
     file.writeAsStringSync('{"name": "Ash');
     final s = Store(rules, file);

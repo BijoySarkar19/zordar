@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import 'match/match_engine.dart';
+import 'net/typed_code.dart';
 import 'rules/game_rules.dart';
 import 'ui/hud_layout.dart';
 
@@ -82,6 +83,20 @@ class Store extends ChangeNotifier {
   int practiceBest = 0;
   List<PastMatch> matches = [];
 
+  /// The secrets of matches hosted on this phone, so that no code comes again.
+  /// They open nothing any more.
+  final Set<int> _usedSecrets = {};
+
+  /// A secret for one match, never used before on this phone.
+  int newMatchSecret([int Function() pick = TypedCode.newSecret]) {
+    var s = pick();
+    while (_usedSecrets.contains(s)) {
+      s = pick();
+    }
+    change(() => _usedSecrets.add(s));
+    return s;
+  }
+
   HudLayout get hud => layouts[layout];
 
   Future<void> load() async {
@@ -126,6 +141,7 @@ class Store extends ChangeNotifier {
     if (j['settings'] is Map) {
       settings = MatchSettings.fromJson(j['settings'] as Json);
     }
+    _usedSecrets.addAll((j['usedCodes'] as List? ?? const []).cast<int>());
     matches = [
       for (final m in j['matches'] as List? ?? const [])
         PastMatch.fromJson(m as Json),
@@ -150,6 +166,7 @@ class Store extends ChangeNotifier {
     'layouts': [for (final l in layouts) l.toJson()],
     'layout': layout,
     'settings': settings.toJson(),
+    'usedCodes': [..._usedSecrets],
     'matches': [for (final m in matches) m.toJson()],
   };
 

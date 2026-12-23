@@ -2,11 +2,42 @@ import 'dart:math' as math;
 
 import '../rules/geometry.dart';
 
-/// A small colour description of someone's clothes: [bins] for the top, then
-/// [bins] for the legs. It cannot identify a face.
+/// A small description of how someone looks in this match: [bins] colours for
+/// the top, [bins] for the legs, then [shapes] numbers for the body's shape.
+/// The face is never part of it.
 abstract final class Outfit {
   static const bins = 12;
-  static const length = bins * 2;
+  static const colours = bins * 2;
+
+  /// How wide the shoulders and hips are, and how long the legs are, compared
+  /// with the trunk. 0 when that was not seen.
+  static const shapes = 3;
+  static const length = colours + shapes;
+
+  /// The largest shape number, so that each fits between 0 and 1.
+  static const mostShape = 4.0;
+
+  /// How far each may differ on one person, as they turn and bend. These are
+  /// guesses until they are measured on real phones.
+  static const _spread = [.2, .15, .3];
+
+  /// The colours of the top were seen, which a scan needs.
+  static bool hasTop(List<double> a) => a.take(bins).any((v) => v > 0);
+
+  /// How alike two bodies are, from 0 to 1. Null with nothing to compare.
+  static double? shapeLike(List<double>? a, List<double>? b) {
+    if (a == null || b == null) return null;
+    if (a.length != length || b.length != length) return null;
+    var sum = 0.0, n = 0;
+    for (var i = 0; i < shapes; i++) {
+      final x = a[colours + i], y = b[colours + i];
+      if (x <= 0 || y <= 0) continue;
+      final off = (x - y) * mostShape / _spread[i];
+      sum += math.exp(-off * off / 2);
+      n++;
+    }
+    return n == 0 ? null : sum / n;
+  }
 
   /// 0 is nothing alike, 1 is the same. Null when there is nothing to compare.
   static double? similarity(List<double>? a, List<double>? b) {
@@ -33,8 +64,12 @@ abstract final class Outfit {
   }
 
   static List<double> average(List<List<double>> samples) => [
-    for (var i = 0; i < length; i++)
+    for (var i = 0; i < colours; i++)
       samples.fold(0.0, (s, v) => s + v[i]) / samples.length,
+    // A part that was hidden in some pictures is averaged over the others.
+    for (var i = colours; i < length; i++)
+      if (samples.where((v) => v[i] > 0).toList() case final seen)
+        seen.isEmpty ? 0 : seen.fold(0.0, (s, v) => s + v[i]) / seen.length,
   ];
 }
 
@@ -93,7 +128,13 @@ abstract final class TargetResolver {
   static double score(Sighting seen, Candidate c) {
     // A missing clue counts as "don't know", not as "no".
     final outfit = Outfit.similarity(seen.outfit, c.outfit) ?? .5;
-    return outfit * .65 + _direction(seen, c) * .25 + _facing(seen, c) * .1;
+    // A small push either way. It helps when colours are close, but only a big
+    // difference can decide between the same clothes.
+    final shape = Outfit.shapeLike(seen.outfit, c.outfit) ?? .5;
+    return outfit * .65 +
+        _direction(seen, c) * .25 +
+        _facing(seen, c) * .1 +
+        (shape - .5) * .1;
   }
 
   static double _direction(Sighting seen, Candidate c) {
