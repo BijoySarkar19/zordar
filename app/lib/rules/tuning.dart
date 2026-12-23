@@ -9,6 +9,7 @@ class GunTuning {
     required this.reload,
     required this.range,
     this.holds = false,
+    this.load,
   });
 
   final int magazine;
@@ -16,6 +17,10 @@ class GunTuning {
   /// Keeps firing while the button is held. Other guns fire once for each
   /// press, and then need their time before the next shot.
   final bool holds;
+
+  /// The sound of getting the next shot ready, and when it starts, in
+  /// milliseconds after the last one.
+  final ({String sound, int after})? load;
 
   /// Shortest time between two shots, and the reload time, in milliseconds.
   final int shotGap, reload;
@@ -41,13 +46,17 @@ const gunTuning = {
   ),
   Gun.shotgun: GunTuning(
     magazine: 6,
-    shotGap: 850,
+    // Long enough to pump the next shell in.
+    shotGap: 1000,
+    load: (sound: 'pump', after: 380),
     reload: 2200,
     range: {Arena.room: 4, Arena.house: 4, Arena.outdoors: 6},
   ),
   Gun.sniper: GunTuning(
     magazine: 5,
-    shotGap: 1400,
+    // Long enough to work the bolt.
+    shotGap: 1700,
+    load: (sound: 'bolt', after: 620),
     reload: 2600,
     range: {Arena.room: 12, Arena.house: 20, Arena.outdoors: 45},
   ),

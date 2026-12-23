@@ -298,6 +298,7 @@ class MatchController extends ChangeNotifier {
       t.cancel();
     }
     _timers.clear();
+    _loading?.cancel();
     holdFire(false);
     _ticking?.cancel();
     if (recording) await _setRecording(false);
@@ -597,8 +598,22 @@ class MatchController extends ChangeNotifier {
         ),
       );
     if (log.length > 500) log.removeAt(0);
-    if (s.ammo[s.hand] == 0) _reloadEmpty();
+    if (s.ammo[s.hand] == 0) {
+      _reloadEmpty();
+      return;
+    }
+    final load = gunTuning[gun]!.load;
+    if (load == null) return;
+    _loading?.cancel();
+    _loading = Timer(Duration(milliseconds: load.after), () {
+      // Swapped, reloading or out by now.
+      if (s.gun != gun || s.reloading || s.state != LifeState.alive) return;
+      game.sounds.play(load.sound);
+      game.phone.vibrate(15).ignore();
+    });
   }
+
+  Timer? _loading;
 
   int _askedReload = -100000;
 

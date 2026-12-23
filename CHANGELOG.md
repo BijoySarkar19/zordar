@@ -17,7 +17,7 @@ Important changes to ZORDAR are listed here, newest first.
 - Encrypted local play over Wi-Fi or a hotspot, joining by code, and reconnecting
 - Android camera, person detection, outfit scan, sensors, face box and recording
 - Every screen, the match display, the button editor, practice and the hit test log
-- 29 original sounds, made by a program in this repository
+- 31 original sounds, made by a program in this repository
 - An iPhone and iPad version of the camera, sensors and sound code. It cannot record yet
 - The download page
 - A guide on the website: how to play laser tag at home with your phones
@@ -43,6 +43,8 @@ Important changes to ZORDAR are listed here, newest first.
 
 ### Changed
 
+- The shotgun and sniper need longer before the next shot, 1 and 1.7 seconds, with the sound of a pump and a bolt
+- On the website, hold the rifle or SMG to keep firing. The shotgun and sniper need the same time as in the game
 - An empty gun reloads by itself. The rifle and SMG then go on firing if the button is still held
 - The rifle fires faster while the button is held: 5 shots a second, up from 3.5
 - The match screen has more room: one button less, better spacing, and no controls while a player is out

@@ -72,7 +72,7 @@ Each player has 100 health. The same values apply to everyone, and both players 
 | Shotgun, close range | 50 | 30 | 20 |
 | Sniper | 70 | 50 | 30 |
 
-The rifle and SMG keep firing while the button is held, and go on after a reload. An empty magazine reloads by itself. A player can also reload earlier with the Reload button. The shotgun and sniper fire once for each press, and then need time before the next shot.
+The rifle and SMG keep firing while the button is held, and go on after a reload. An empty magazine reloads by itself. A player can also reload earlier with the Reload button. The shotgun and sniper fire once for each press, and then have to be pumped or bolted before the next one. That can be heard, and takes 1 second for the shotgun and 1.7 for the sniper.
 
 No single shot eliminates a player with full health. These are starting values, to be tuned in playtests.
 
