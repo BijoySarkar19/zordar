@@ -54,7 +54,15 @@ Everything is one tap from Home. To try the working design, download [`design/ho
   <img src="assets/readme/match-screen.svg" width="100%" alt="Animated design of the match screen. A hit turns an arm yellow, a second hit turns the body red, health drops from 100 to 60, and healing brings it to 90.">
 </p>
 
-Everything on screen is small and see-through, so you can watch the room. The body image shows where you were hit: yellow for light damage and red for heavy damage. These are planned designs, not screenshots.
+Everything on screen is small and see-through, so you can watch the room. The body image shows where you were hit: yellow for light damage and red for heavy damage. These are designs, not screenshots.
+
+## Who got whom
+
+<p align="center">
+  <img src="assets/readme/eliminations.svg" width="100%" alt="Two phones after a hit. The winner sees a gold, angry skull over crossed guns. The other player sees a green screen with a cracked skull that has crossed-out eyes, and a ring that counts down to the respawn.">
+</p>
+
+You can tell without reading. A gold skull over crossed guns means that you eliminated somebody. A cracked skull on a green screen means that you are out, and the ring shows when you are back. Everyone else sees a skull in the list below the map.
 
 ## Face reactions
 

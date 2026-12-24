@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../rules/game_rules.dart';
 import '../rules/geometry.dart';
+import '../rules/tuning.dart';
 import 'hud_layout.dart';
 import 'theme.dart';
 
@@ -55,6 +56,7 @@ class HudData {
     this.best = 0,
     this.goal,
     this.kills = const [],
+    this.fresh = 0,
     this.out = false,
     this.sharing = false,
     this.recording = false,
@@ -81,7 +83,7 @@ class HudData {
     HudItem.message => '$noteName $noteGun $noteDamage $noteMine',
     HudItem.score => '$time $mine $best $goal',
     // The list only ever grows.
-    HudItem.kills => '${kills.length}',
+    HudItem.kills => '${kills.length} $fresh',
     HudItem.camera => '$sharing',
     HudItem.record => '$recording $canRecord',
     HudItem.stepOut => '$steppedOut',
@@ -89,12 +91,22 @@ class HudData {
     HudItem.body => '$health $hurt',
     HudItem.heal => '$heals $healing',
     HudItem.gunInHand => '${guns.$1} ${ammo.$1}',
-    HudItem.gunOnShoulder => '${guns.$2} ${ammo.$2}',
+    HudItem.gunOnShoulder => '${guns.$2}',
     HudItem.grenade => '$grenades $aimingGrenade',
     HudItem.aim => '$zoomed',
     HudItem.reload => '$reloading',
     HudItem.fire => '$canAct $aimingGrenade',
   };
+
+  /// Whether [i] is of no use now, so the screen stays clear.
+  bool hides(HudItem i) =>
+      out && HudPainter.controls.contains(i) ||
+      switch (i) {
+        HudItem.heal => healing == null && (heals == 0 || health >= fullHealth),
+        HudItem.reload => !reloading && ammo.$1 >= gunTuning[guns.$1]!.magazine,
+        HudItem.grenade => !aimingGrenade && grenades == 0,
+        _ => false,
+      };
 
   static const sample = HudData(
     dots: [
@@ -116,6 +128,7 @@ class HudData {
       KillLine('Tara', 'grenade', 'Dev', byUs: true),
       KillLine('Asha', 'shotgun', 'Meera', byUs: true),
     ],
+    fresh: 3,
     health: 60,
     hurt: {BodyPart.body: 40, BodyPart.leftArm: 10},
     sharing: true,
@@ -136,6 +149,9 @@ class HudData {
 
   /// Newest last.
   final List<KillLine> kills;
+
+  /// How many of them are so new that they still show.
+  final int fresh;
 
   /// Out of the match for now, so the controls are hidden.
   final bool out;
@@ -160,7 +176,8 @@ class HudPainter extends CustomPainter {
   final HudData data;
   final ValueNotifier<double>? heading;
 
-  /// Turns while reloading, and runs while a slow gun gets ready.
+  /// Turns while reloading, and runs while a slow gun gets ready or after an
+  /// elimination.
   final Animation<double>? spin;
 
   /// How ready the gun is, from 0 to 1.
@@ -219,19 +236,19 @@ class HudPainter extends CustomPainter {
       case HudItem.heal:
         _heal(canvas);
       case HudItem.gunInHand:
-        _gun(canvas, data.guns.$1, data.ammo.$1, held: true);
+        _gun(canvas, data.guns.$1, ammo: data.ammo.$1);
       case HudItem.gunOnShoulder:
-        _gun(canvas, data.guns.$2, data.ammo.$2, held: false);
+        _gun(canvas, data.guns.$2);
         // Tapping this gun takes it in the hand.
         _stroke(
           canvas,
           Path()
-            ..moveTo(139, 15)
-            ..lineTo(156, 15)
-            ..lineTo(151, 10)
-            ..moveTo(157, 25)
-            ..lineTo(140, 25)
-            ..lineTo(145, 30),
+            ..moveTo(107, 15)
+            ..lineTo(124, 15)
+            ..lineTo(119, 10)
+            ..moveTo(125, 25)
+            ..lineTo(108, 25)
+            ..lineTo(113, 30),
           2.6,
           colour: Colors.white70,
         );
@@ -434,30 +451,47 @@ class HudPainter extends CustomPainter {
     );
   }
 
-  /// The newest four. All of them open with a tap.
+  /// How many there are, and the new ones below it for a moment. All of them
+  /// open with a tap.
   void _kills(Canvas c) {
-    const most = 4;
     final all = data.kills;
-    for (var i = 0; i < math.min(most, all.length); i++) {
-      paintKill(c, all[all.length - 1 - i], KillLine.height * (i + .5));
-    }
-    if (all.length > most) {
-      _text(
+    if (all.isEmpty) return;
+    _skullAt(c, const Offset(15, KillLine.height / 2), .85, Colors.white);
+    _text(
+      c,
+      '${all.length}',
+      const Offset(28, KillLine.height / 2),
+      15,
+      display: true,
+    );
+    for (var i = 0; i < math.min(data.fresh, 3); i++) {
+      // The skull of the newest line jumps out, so it is seen from the side
+      // of the eye.
+      final t = i == 0 ? (spin?.value ?? 1) : 1.0;
+      paintKill(
         c,
-        'All ${all.length}',
-        const Offset(6, KillLine.height * most + 9),
-        13,
-        colour: Z.amber,
+        all[all.length - 1 - i],
+        KillLine.height * (i + 1.6),
+        jump: 1 - Curves.easeOut.transform(t),
       );
     }
   }
 
-  /// Name, gun, name, on a line [y] down.
-  void paintKill(Canvas c, KillLine k, double y) {
+  void _skullAt(Canvas c, Offset at, double scale, Color colour) {
+    c
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..scale(scale);
+    Skull.paint(c, won: false, colour: colour, shadow: _shadow);
+    c.restore();
+  }
+
+  /// Name, gun, skull, name, on a line [y] down.
+  void paintKill(Canvas c, KillLine k, double y, {double jump = 0}) {
     Color side(bool us) => us ? Z.team : const Color(0xFFFF8A90);
     var x = 6.0;
     if (k.by.isNotEmpty) {
-      x += _text(c, k.by, Offset(x, y), 14.5, max: 70, colour: side(k.byUs));
+      x += _text(c, k.by, Offset(x, y), 14.5, max: 62, colour: side(k.byUs));
       x += 7;
     }
     c.save();
@@ -476,7 +510,9 @@ class HudPainter extends CustomPainter {
       x += gunPath(gun).getBounds().right * .27 + 7;
     }
     c.restore();
-    _text(c, k.to, Offset(x, y), 14.5, max: 70, colour: side(k.toUs));
+    _skullAt(c, Offset(x + 6, y), .76 + .6 * jump, side(k.toUs));
+    x += 17;
+    _text(c, k.to, Offset(x, y), 14.5, max: 62, colour: side(k.toUs));
   }
 
   /// Our score and the best other one in coloured boxes, with the time
@@ -678,12 +714,11 @@ class HudPainter extends CustomPainter {
     _text(
       c,
       '${data.health}',
-      const Offset(74, 58),
-      20,
+      const Offset(74, 62),
+      22,
       display: true,
       colour: data.health <= data.fullHealth / 4 ? Z.hit : Colors.white,
     );
-    _text(c, '/${data.fullHealth}', const Offset(74, 79), 14);
   }
 
   void _count(Canvas c, int n, Offset at) => _text(
@@ -727,47 +762,24 @@ class HudPainter extends CustomPainter {
     _count(c, data.heals, const Offset(61, 13));
   }
 
-  void _gun(Canvas c, Gun g, int ammo, {required bool held}) {
+  /// Only the gun in the hand has [ammo]. The other one is a plain outline.
+  void _gun(Canvas c, Gun g, {int? ammo}) {
+    final held = ammo != null;
     c
       ..save()
       ..translate(held ? 4 : 6, 5)
       ..scale(.62);
     _gunShape(c, g, colour: held ? Colors.white : Colors.white70);
     c.restore();
+    if (!held) return;
     _text(
       c,
       '$ammo',
-      Offset(held ? 109 : 101, held ? 17 : 20),
-      16.5,
+      const Offset(107, 22),
+      20,
       display: true,
-      colour: ammo == 0
-          ? Z.hit
-          : held
-          ? Z.amber
-          : Colors.white70,
+      colour: ammo == 0 ? Z.hit : Z.amber,
     );
-    if (held) {
-      // Bullets never run out. Only the magazine has to be filled again.
-      _stroke(
-        c,
-        Path()
-          ..moveTo(124, 38)
-          ..cubicTo(119, 32, 112, 32, 112, 38)
-          ..cubicTo(112, 44, 119, 44, 124, 38)
-          ..cubicTo(129, 32, 136, 32, 136, 38)
-          ..cubicTo(136, 44, 129, 44, 124, 38),
-        2.2,
-        colour: Colors.white70,
-      );
-      _stroke(
-        c,
-        Path()
-          ..moveTo(4, 49)
-          ..lineTo(148, 49),
-        3,
-        colour: Z.amber,
-      );
-    }
   }
 
   static Path gunPath(Gun g) {
@@ -995,6 +1007,144 @@ class HudPainter extends CustomPainter {
   }
 }
 
+/// The two signs for an elimination. They differ in shape and not only in
+/// colour, so nobody mixes them up: an angry skull over crossed guns for the
+/// player who did it, and a cracked one with crossed-out eyes for the one who
+/// is out.
+abstract final class Skull {
+  static final _bone = Path()
+    ..moveTo(-8, -1)
+    ..cubicTo(-8.8, -7.5, -4.6, -10, 0, -10)
+    ..cubicTo(4.6, -10, 8.8, -7.5, 8, -1)
+    ..cubicTo(8, 1.6, 6.8, 3.2, 5, 4)
+    ..lineTo(5, 5)
+    ..lineTo(-5, 5)
+    ..lineTo(-5, 4)
+    ..cubicTo(-6.8, 3.2, -8, 1.6, -8, -1)
+    ..close();
+  static final _jaw = Path()
+    ..moveTo(-4.8, 5.4)
+    ..lineTo(4.8, 5.4)
+    ..lineTo(4.2, 8.6)
+    ..quadraticBezierTo(4, 9.8, 2.8, 9.8)
+    ..lineTo(-2.8, 9.8)
+    ..quadraticBezierTo(-4, 9.8, -4.2, 8.6)
+    ..close();
+  static final _nose = Path()
+    ..addPolygon(const [
+      Offset(0, 1.4),
+      Offset(1.1, 3.4),
+      Offset(-1.1, 3.4),
+    ], true);
+
+  /// Eyes that slope down to the middle.
+  static final _angry = Path()
+    ..addPolygon(const [
+      Offset(-6.6, -4.4),
+      Offset(-.9, -1.5),
+      Offset(-1.8, 1.1),
+      Offset(-5.4, .9),
+    ], true)
+    ..addPolygon(const [
+      Offset(6.6, -4.4),
+      Offset(.9, -1.5),
+      Offset(1.8, 1.1),
+      Offset(5.4, .9),
+    ], true);
+  static final _crossed = Path()
+    ..moveTo(-5.5, -3.7)
+    ..lineTo(-1.7, .1)
+    ..moveTo(-1.7, -3.7)
+    ..lineTo(-5.5, .1)
+    ..moveTo(5.5, -3.7)
+    ..lineTo(1.7, .1)
+    ..moveTo(1.7, -3.7)
+    ..lineTo(5.5, .1);
+  static final _crack = Path()
+    ..moveTo(1.6, -9.9)
+    ..lineTo(.4, -8)
+    ..lineTo(2.2, -7)
+    ..lineTo(1, -5);
+
+  static Path _teeth(bool won) {
+    final p = Path();
+    for (final x in won ? const [-2.4, 0.0, 2.4] : const [-1.6, 1.6]) {
+      p
+        ..moveTo(x, 6.4)
+        ..lineTo(x, 9);
+    }
+    return p;
+  }
+
+  /// Around the middle, 20 high. [open] moves the jaw down, from 0 to 1.
+  static void paint(
+    Canvas c, {
+    required bool won,
+    required Color colour,
+    Paint? shadow,
+    Shader? shader,
+    Color hole = const Color(0xFF04061C),
+    double open = 0,
+  }) {
+    if (won) _guns(c, colour.a, shadow);
+    final down = Offset(0, 2.4 * open);
+    final jaw = _jaw.shift(down);
+    if (shadow != null) {
+      c
+        ..drawPath(_bone, shadow)
+        ..drawPath(jaw, shadow);
+    }
+    final bone = Paint()
+      ..color = colour
+      ..shader = shader;
+    final ink = hole.withValues(alpha: hole.a * colour.a);
+    Paint pen(double width) => Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    c
+      ..drawPath(jaw, bone)
+      ..drawPath(_bone, bone)
+      ..drawPath(_nose, Paint()..color = ink)
+      ..drawPath(_teeth(won).shift(down), pen(.8));
+    if (won) {
+      c.drawPath(_angry, Paint()..color = ink);
+    } else {
+      c
+        ..drawPath(_crossed, pen(1.5))
+        ..drawPath(_crack, pen(.7));
+    }
+  }
+
+  /// Two rifles that cross behind the skull.
+  static void _guns(Canvas c, double alpha, Paint? shadow) {
+    final gun = HudPainter.gunPath(Gun.rifle);
+    for (final side in const [-1.0, 1.0]) {
+      c
+        ..save()
+        ..translate(0, 1)
+        ..scale(side, 1)
+        ..rotate(-.62)
+        ..scale(.235)
+        ..translate(-72, -20);
+      if (shadow != null) {
+        c.drawPath(
+          gun,
+          Paint()
+            ..color = shadow.color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 6,
+        );
+      }
+      c
+        ..drawPath(gun, Paint()..color = Colors.white.withValues(alpha: alpha))
+        ..restore();
+    }
+  }
+}
+
 /// One line of the open list.
 class KillPainter extends CustomPainter {
   const KillPainter(this.line, this.unit);
@@ -1076,7 +1226,7 @@ Future<ui.Image> paintHud(
     HudItem.stepOut,
   };
   for (final i in HudItem.values.toSet().difference(skipped)) {
-    if (data.out && HudPainter.controls.contains(i)) continue;
+    if (data.hides(i)) continue;
     final b = layout.box(i, size.width, size.height);
     canvas
       ..save()

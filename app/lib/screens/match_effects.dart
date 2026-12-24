@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../match/match_controller.dart';
+import '../ui/hud_art.dart';
+import '../ui/hud_layout.dart';
 import '../ui/theme.dart';
 
 /// A cartoon splash of blood on the head this player just hit. It stays on the
@@ -178,9 +180,139 @@ class _SplashPainter extends CustomPainter {
   bool shouldRepaint(_SplashPainter old) => old.t != t || old.seed != seed;
 }
 
+/// A gold, angry skull over crossed guns, above the crosshair of the player who
+/// eliminated somebody. It pops up, says who it was, and floats away.
+class KillMark extends StatefulWidget {
+  const KillMark(this.c, {super.key, required this.calm});
+  final MatchController c;
+  final bool calm;
+
+  @override
+  State<KillMark> createState() => _KillMarkState();
+}
+
+class _KillMarkState extends State<KillMark>
+    with SingleTickerProviderStateMixin {
+  late final _t = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+    value: 1,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    widget.c.knocks.addListener(_knock);
+  }
+
+  void _knock() => _t.forward(from: 0);
+
+  @override
+  void dispose() {
+    widget.c.knocks.removeListener(_knock);
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: AnimatedBuilder(
+      animation: _t,
+      builder: (_, _) {
+        if (_t.isCompleted) return const SizedBox.expand();
+        final names = widget.c.knocked.join(', ');
+        return Semantics(
+          liveRegion: true,
+          label: 'You eliminated $names',
+          child: RepaintBoundary(
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: _KillPainter(_t.value, names, calm: widget.calm),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _KillPainter extends CustomPainter {
+  _KillPainter(this.t, this.names, {required this.calm});
+  final double t;
+  final String names;
+  final bool calm;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.height / HudItem.designHeight;
+    final pop = calm ? 1.0 : (t / .16).clamp(0.0, 1.0);
+    final gone = Curves.easeIn.transform(((t - .72) / .28).clamp(0, 1));
+    final seen = (calm ? 1.0 : pop) * (1 - gone);
+    canvas
+      ..save()
+      ..translate(size.width / 2, size.height / 2 - 132 * u)
+      ..scale(u);
+    if (!calm) canvas.translate(0, -16 * gone);
+
+    // Short rays shoot out as the skull lands.
+    final burst = ((t - .1) / .24).clamp(0.0, 1.0);
+    if (!calm && burst > 0 && burst < 1) {
+      final out = Curves.easeOut.transform(burst);
+      final pen = Paint()
+        ..color = Z.amber.withValues(alpha: 1 - burst)
+        ..strokeWidth = 3.5
+        ..strokeCap = StrokeCap.round;
+      // Not downwards, where the name is.
+      for (var i = 0; i <= 8; i++) {
+        final d = Offset.fromDirection(-math.pi * (1.1 - 1.2 * i / 8));
+        canvas.drawLine(d * (44 + 14 * out), d * (50 + 26 * out), pen);
+      }
+    }
+    canvas
+      ..save()
+      ..scale(3 * (1 + 1.1 * (1 - Curves.easeOutCubic.transform(pop))));
+    Skull.paint(
+      canvas,
+      won: true,
+      colour: Z.amber.withValues(alpha: seen),
+      shadow: Paint()
+        ..color = const Color(0xFF04061C).withValues(alpha: .6 * seen)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4,
+      open: calm ? 0 : math.max(0, math.sin(t * 22)) * (1 - gone),
+    );
+    canvas.restore();
+    final text = TextPainter(
+      text: TextSpan(
+        text: names,
+        style: ZText.display(15, color: Colors.white.withValues(alpha: seen))
+            .copyWith(
+              shadows: [
+                Shadow(
+                  color: const Color(0xFF04061C).withValues(alpha: .9 * seen),
+                  blurRadius: 6,
+                ),
+              ],
+            ),
+      ),
+      maxLines: 1,
+      ellipsis: '…',
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: 320);
+    text
+      ..paint(canvas, Offset(-text.width / 2, 43))
+      ..dispose();
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_KillPainter old) => old.t != t || old.names != names;
+}
+
 /// What a player sees while out of the match. It has to be clear without
-/// reading: the screen turns green, the player's figure falls, its ghost
-/// floats up, and a ring fills until the player is back.
+/// reading: the screen turns green, a cracked skull with crossed-out
+/// eyes lands in the middle, and a ring around it fills until the player is
+/// back.
 class DeathScene extends StatefulWidget {
   const DeathScene({
     super.key,
@@ -290,21 +422,16 @@ class _DeathPainter extends CustomPainter {
     final u = size.height / 100;
     canvas
       ..save()
-      ..translate(size.width / 2, size.height * .5)
+      ..translate(size.width / 2, size.height * .46)
       ..scale(u);
     _ring(canvas, ms);
-    if (fell) {
-      _ground(canvas, s);
-      _body(canvas, s);
-      _ghost(canvas, s);
-    }
+    if (fell) _skull(canvas, s);
     canvas.restore();
   }
 
   void _ring(Canvas c, int ms) {
-    const at = Offset(0, 13.5);
     final done = (1 - ms / math.max(1, all)).clamp(0.0, 1.0);
-    final box = Rect.fromCircle(center: at, radius: 10);
+    final box = Rect.fromCircle(center: Offset.zero, radius: 20);
     Paint pen(Color colour, double w) => Paint()
       ..color = colour
       ..style = PaintingStyle.stroke
@@ -320,118 +447,43 @@ class _DeathPainter extends CustomPainter {
         false,
         pen(DeathScene.green, 1.7),
       );
+    // Below the skull, or in the middle when there is none.
     final text = TextPainter(
       text: TextSpan(
         text: '${math.max(0, (ms / 1000).ceil())}',
-        style: ZText.display(9.5, height: 1),
+        style: ZText.display(fell ? 8 : 14, height: 1),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
     text
-      ..paint(c, at - Offset(text.width / 2, text.height / 2))
+      ..paint(c, Offset(-text.width / 2, (fell ? 27.5 : 0) - text.height / 2))
       ..dispose();
   }
 
-  static final _shade = Paint()..color = const Color(0x6604061C);
-
-  void _ground(Canvas c, double s) => c.drawOval(
-    Rect.fromCenter(
-      center: const Offset(0, -4.5),
-      width: 14 + 18 * _part(s, .25, .8),
-      height: 3,
-    ),
-    _shade,
-  );
-
-  /// Stands, then falls flat on its back, and bounces a little.
-  void _body(Canvas c, double s) {
-    final fall = Curves.bounceOut.transform(_part(s, .15, 1));
+  /// Falls on the screen, bounces, then breathes.
+  void _skull(Canvas c, double s) {
+    final land = Curves.bounceOut.transform(_part(s, 0, .7));
+    final sway = calm ? 0.0 : math.sin(s * 2.2) * _part(s, .7, 1.4);
+    final seen = _part(s, 0, .15);
     c
       ..save()
-      ..translate(11 * fall, -5.5 - 1.6 * fall)
-      ..rotate(-math.pi / 2 * fall);
-    final paint = Paint()
-      ..color = Color.lerp(Z.pale, const Color(0xFF93A5A0), fall)!;
-    final limb = Paint()
-      ..color = paint.color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.round;
-    c
-      ..drawLine(const Offset(-1.7, -10), const Offset(-2.3, -1), limb)
-      ..drawLine(const Offset(1.7, -10), const Offset(2.3, -1), limb)
-      ..drawLine(const Offset(-4.4, -18), const Offset(-5.8, -11), limb)
-      ..drawLine(const Offset(4.4, -18), const Offset(5.8, -11), limb)
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTRB(-3.7, -19.5, 3.7, -9.5),
-          const Radius.circular(1.8),
-        ),
-        paint,
-      )
-      ..drawCircle(const Offset(0, -23.5), 3.2, paint);
-    if (fall > .5) _crosses(c, const Offset(0, -23.5), .75, .55);
+      ..translate(0, -26 * (1 - land) + sway * .5)
+      ..rotate(sway * .06)
+      ..scale(1.4);
+    Skull.paint(
+      c,
+      won: false,
+      colour: Colors.white.withValues(alpha: seen),
+      shader: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [const Color(0xFFF4FFF8), const Color(0xFF7DF0AC)],
+      ).createShader(const Rect.fromLTRB(-9, -10, 9, 10)),
+      shadow: Paint()..color = const Color(0x6604061C),
+      hole: const Color(0xFF04301A),
+      open: calm ? .2 : _part(s, .35, .6) * (.45 + .35 * math.sin(s * 3)),
+    );
     c.restore();
-  }
-
-  /// Rises out of the body, then floats.
-  void _ghost(Canvas c, double s) {
-    final up = Curves.easeOutCubic.transform(_part(s, .8, 1.9));
-    if (up <= 0) return;
-    final sway = calm ? 0.0 : math.sin(s * 2.4) * up;
-    c
-      ..save()
-      ..translate(sway * 1.5, -9 - 15 * up + sway * .9)
-      ..rotate(sway * .05)
-      ..scale(.55 + .45 * up);
-    final wave = calm ? 0.0 : s * 5;
-    final p = Path()
-      ..moveTo(-7, 6)
-      ..lineTo(-7, -3)
-      ..arcToPoint(const Offset(7, -3), radius: const Radius.circular(7))
-      ..lineTo(7, 6);
-    // The hem moves like cloth.
-    for (var i = 1; i <= 12; i++) {
-      final x = 7 - 14 * i / 12;
-      p.lineTo(x, 7 + math.sin(i * math.pi / 2 + wave) * 1.3);
-    }
-    p.close();
-    c
-      ..drawPath(p.shift(const Offset(0, .6)), _shade)
-      ..drawPath(
-        p,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              const Color(0xFFEFFFF5).withValues(alpha: .97 * up),
-              DeathScene.green.withValues(alpha: .6 * up),
-            ],
-          ).createShader(const Rect.fromLTRB(-7, -10, 7, 8)),
-      );
-    _crosses(c, const Offset(0, -3), 2.7, 1.35);
-    c
-      ..drawOval(
-        Rect.fromCenter(center: const Offset(0, 1.8), width: 2.4, height: 3),
-        Paint()..color = const Color(0xFF04301A),
-      )
-      ..restore();
-  }
-
-  /// Two crossed-out eyes.
-  static void _crosses(Canvas c, Offset at, double apart, double r) {
-    final pen = Paint()
-      ..color = const Color(0xFF04301A)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = r * .62
-      ..strokeCap = StrokeCap.round;
-    for (final side in const [-1, 1]) {
-      final o = at + Offset(side * apart, 0);
-      c
-        ..drawLine(o + Offset(-r, -r), o + Offset(r, r), pen)
-        ..drawLine(o + Offset(r, -r), o + Offset(-r, r), pen);
-    }
   }
 
   @override

@@ -29,8 +29,8 @@ Important changes to ZORDAR are listed here, newest first.
 - Two questions on the website: how ZORDAR differs from other laser tag apps, and who its competitors are, with Mini Militia Classic first
 - Coloured boxes behind the scores, and the score limit below the time
 - A splash of blood and a new sound for a headshot. **Settings** can turn the blood off
-- A green screen with a falling figure and a ghost after an elimination, clear without reading
-- A list below the map of who eliminated whom, and with which gun
+- A gold skull over crossed guns when you eliminate somebody, and a cracked one with crossed-out eyes on a green screen when you are out, clear without reading
+- A list below the map of who eliminated whom, and with which gun, with a skull for every player to see
 - A ring on the fire button that shows when the shotgun or sniper is ready again
 - Scanning your own outfit with the front camera. The scan now also uses body shape, and the app says that it is optional
 - A 12-letter code in the lobby, for phones that cannot scan
@@ -50,13 +50,13 @@ Important changes to ZORDAR are listed here, newest first.
 - On the website, hold the rifle or SMG to keep firing. The shotgun and sniper need the same time as in the game
 - An empty gun reloads by itself. The rifle and SMG then go on firing if the button is still held
 - The rifle fires faster while the button is held: 5 shots a second, up from 3.5
-- The match screen has more room: one button less, better spacing, and no controls while a player is out
+- The match screen has more room: one button less, better spacing, no controls while a player is out, and Heal, Reload and Grenade only when they are of use
 - This version cannot play with test version 4 or older. Everyone needs the new one
 - Duo and Squad teams form at random as players join. Only the host can move, swap or shuffle players, and only before the match
 - Guns do less damage. A sniper shot to the head now takes 70, so no single shot eliminates a player with full health
 - Aiming finds players further away, follows them as they move, and tells head, body, arms and legs apart by their real shape
 - Fast phones use the larger detection model by themselves
-- The gun shows that ammunition never runs out. Reloading is still needed
+- Ammunition never runs out. Reloading is still needed
 - One header and footer on every website page, with a menu on phones and tablets
 - Better page titles, descriptions and search data on the website
 - The website offers the download on the home page, and the file check is now one optional question

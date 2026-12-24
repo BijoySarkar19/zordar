@@ -112,13 +112,16 @@ A living player can aim at an eliminated player up close and take one gun, plus 
 
 Everything is small, see-through and near the edges. Only the two scores have filled boxes. A thin dark shadow keeps the rest readable.
 
-- **Body image:** head, body, arms and legs are marked separately. White means no damage, yellow light and red heavy. Health is shown out of 100.
+- **Body image:** head, body, arms and legs are marked separately. White means no damage, yellow light and red heavy. The number beside it is the health left.
 - **Crosshair:** turns red on a player and names the part it is on: head, body, arm or leg.
 - **Scores:** the player's team in a blue box and the best other team in a red one, with the time between them. If there is a score limit, it is shown below the time.
 - **Hit message:** attacker's name, gun icon and damage.
-- **Eliminations:** below the map, who eliminated whom and with which gun. The newest four show, and a tap opens the whole list for this match.
+- **Eliminations:** below the map, a skull with the number so far. Each new one shows for 5 seconds: who, which gun, a skull and whom. Every player sees it. A tap opens the whole list for this match.
 - **Headshot:** a cartoon splash of blood on the head that was hit, with its own sound. It can be turned off in Settings.
-- **Eliminated:** the screen turns green, the player's figure falls and its ghost floats up, and a ring fills until the respawn. It must be clear without reading. The controls are hidden until then.
+- **You eliminated somebody:** a gold, angry skull over crossed guns pops up above the crosshair with the player's name, and floats away after 1.5 seconds.
+- **You are eliminated:** the screen turns green, and a pale, cracked skull with crossed-out eyes lands in the middle. A ring around it fills until the respawn. It must be clear without reading. The controls are hidden until then.
+- **Two skulls:** they differ in shape and not only in colour, so nobody mixes them up.
+- **Only what is useful now:** Heal shows when the player is hurt and has a heal left, Reload when the magazine is not full, and Grenade when there is one left. The gun on the shoulder shows no number.
 - **Next shot:** after a shotgun or sniper shot, a ring on the fire button fills until the gun is ready.
 - **Buttons:** see Button editor. Volume-button firing is optional.
 - **Always visible:** Step out and safety warnings cannot be made fully invisible.

@@ -14,7 +14,7 @@ enum HudItem {
   body('Body and health', 7.42, 85.59, 144, 120),
   heal('Heal', 19.06, 87.8, 74, 62),
   gunInHand('Gun in hand', 43.75, 89.83, 156, 54),
-  gunOnShoulder('Gun on shoulder', 57.81, 89.49, 164, 50),
+  gunOnShoulder('Gun on shoulder', 56.4, 89.49, 132, 50),
   grenade('Grenade', 87.5, 57.6, 84, 66),
   aim('Aim', 81.25, 72, 64, 64),
   reload('Reload', 80.94, 88.4, 64, 64),
@@ -26,7 +26,7 @@ enum HudItem {
 
   static const designWidth = 1280.0, designHeight = 590.0;
 
-  /// Where this item started in test versions 1 to 3, if it has moved since.
+  /// Where this item started in earlier test versions, if it has moved since.
   (double, double)? get _before => switch (this) {
     message => (8.59, 27.46),
     score => (50, 7.12),

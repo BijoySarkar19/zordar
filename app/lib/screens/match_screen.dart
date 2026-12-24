@@ -44,6 +44,16 @@ class _MatchScreenState extends State<MatchScreen>
 
   /// Moves the ring on the fire button while a slow gun gets ready.
   late final _ready = AnimationController(vsync: this);
+
+  /// Makes the skull in the list jump out for a new elimination.
+  late final _fell = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 450),
+    value: 1,
+  );
+
+  /// When this phone first saw each elimination.
+  final List<int> _fellAt = [];
   bool _drawing = false;
   int _count = 0;
 
@@ -71,6 +81,7 @@ class _MatchScreenState extends State<MatchScreen>
     c.shots.removeListener(_shot);
     _spin.dispose();
     _ready.dispose();
+    _fell.dispose();
     if (!_drawing) _face?.dispose();
     super.dispose();
   }
@@ -94,6 +105,13 @@ class _MatchScreenState extends State<MatchScreen>
       _spin
         ..stop()
         ..value = 0;
+    }
+    if (_fellAt.length > s.kills.length) _fellAt.clear();
+    if (_fellAt.length < s.kills.length) {
+      while (_fellAt.length < s.kills.length) {
+        _fellAt.add(s.hostNow);
+      }
+      if (!Game.of(context).calm) _fell.forward(from: 0);
     }
     if (c.recording && _beat.isEven) unawaited(_draw());
     setState(() {});
@@ -161,6 +179,7 @@ class _MatchScreenState extends State<MatchScreen>
       best: others.fold(0, (a, e) => math.max(a, e.value)),
       goal: s.settings.scoreLimit,
       kills: [for (final k in s.kills) _killLine(k)],
+      fresh: _fellAt.where((at) => s.hostNow - at < 5000).length,
       out: _isOut,
       sharing: c.sharing,
       recording: c.recording,
@@ -251,9 +270,9 @@ class _MatchScreenState extends State<MatchScreen>
             painter: _Landing(tilt: c.tilt, sees: c.sees, rules: game.rules),
           ),
         if (!aiming && !_isOut) _Sight(c),
+        if (!_isOut) KillMark(c, calm: game.calm),
         for (final i in HudItem.values)
-          if (!(_isOut && HudPainter.controls.contains(i)))
-            _item(i, layout, data, size),
+          if (!data.hides(i)) _item(i, layout, data, size),
         _centre(context, game, size),
         _top(game, size),
       ],
@@ -319,6 +338,7 @@ class _MatchScreenState extends State<MatchScreen>
               spin: switch (i) {
                 HudItem.reload => _spin,
                 HudItem.fire => _ready,
+                HudItem.kills => _fell,
                 _ => null,
               },
               charge: i == HudItem.fire && !gunTuning[s.gun]!.holds
@@ -391,9 +411,10 @@ class _MatchScreenState extends State<MatchScreen>
         final by = c.eliminatedBy;
         lines = [
           // Below the picture and the ring, which tell the same.
-          SizedBox(height: size.height * .64),
-          if (by != null) _say('Eliminated by $by', 16),
-          _say('Back in the match soon', 14, plain: true),
+          SizedBox(height: size.height * .68),
+          by != null
+              ? _say('Eliminated by $by', 15)
+              : _say('Back in the match soon', 15, plain: true),
         ];
       case LifeState.steppedOut:
         lines = [

@@ -18,7 +18,9 @@ What was chosen while building the app, where the [product requirements](PRD.md)
 
 ## Changes to the plan
 
-**A calmer match screen.** After the first real matches, the separate swap button went away, because tapping the gun on the shoulder already did the same. The hit message moved beside the map, and the buttons on the right have more room. A saved layout keeps every place the player chose. `design/home-screen.html` and the pictures in `assets/readme` still show the first design.
+**A calmer match screen.** After the first real matches, the separate swap button went away, because tapping the gun on the shoulder already did the same. The hit message moved beside the map, and the buttons on the right have more room. A saved layout keeps every place the player chose. It was still too full, so buttons that are of no use at that moment now go away, and the list of eliminations shrinks to one number after 5 seconds. The working design and the pictures in `assets/readme` show this screen, without the score limit below the time.
+
+**Skulls for an elimination.** A message in words was easy to miss, so a gold skull tells the winner and a cracked one tells the player who is out. The cracked skull took the place of the falling figure and the ghost, because one sign is quicker to understand than three.
 
 **One encrypted connection for everything.** The specification asked for reliable messages for events and fast ones for positions. Positions now use the reliable connection too. It is simpler and gives one place to check and encrypt messages. If the hotspot test shows delay, separate fast messages are the first thing to try.
 
