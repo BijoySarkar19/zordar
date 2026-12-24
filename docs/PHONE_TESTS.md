@@ -45,8 +45,10 @@ Also check the match screen:
 
 - Hold **Fire** with the rifle and the SMG. Do they fire until the magazine is empty, reload by themselves and go on? Do the shotgun and sniper fire once, with a ring that fills before the next shot?
 - Hit a head. Does the blood appear on the head, and stay there when the player moves?
-- Show the green screen after an elimination to somebody who does not know the game. Do they understand it without reading?
-- Tap the list below the map. Does it show every elimination?
+- Eliminate somebody. Does a gold skull show above the crosshair, and does it get in the way of the next shot?
+- Show both skulls to somebody who does not know the game. Can they tell who won and who is out, without reading?
+- Heal, Reload and Grenade show only when they are of use. Is one ever missing when you need it?
+- Tap the skull and number below the map. Does it show every elimination?
 
 ## 4. The extras (one or two phones)
 

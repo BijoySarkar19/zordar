@@ -22,6 +22,7 @@ import 'package:zordar/screens/match_effects.dart';
 import 'package:zordar/screens/match_flow.dart';
 import 'package:zordar/screens/match_screen.dart';
 import 'package:zordar/store.dart';
+import 'package:zordar/ui/hud_art.dart';
 import 'package:zordar/ui/hud_layout.dart';
 import 'package:zordar/ui/panel.dart';
 import 'package:zordar/vision/aim.dart';
@@ -413,9 +414,15 @@ void main() {
     await live(t, 500);
     await hold.up();
     expect(rohan.state, LifeState.eliminated);
+    // A skull tells it to the winner, for a moment, with the name.
+    final skull = find.bySemanticsLabel('You eliminated Rohan');
+    expect(skull, findsOneWidget);
+    await shoot(t, 'match-kill');
     expect(c.session.kills.single.gun, 'rifle');
     expect(rohan.kills.single.by.name, 'Asha');
-    await live(t, 5400);
+    await live(t, 1700);
+    expect(skull, findsNothing);
+    await live(t, 3700);
     while (rohan.state != LifeState.alive) {
       await live(t, 100);
     }
@@ -448,7 +455,7 @@ void main() {
     await live(t, 100);
     expect(list, findsOneWidget);
 
-    // A long match: the newest four show, and the rest open and scroll.
+    // A long match: only the number stays, and a tap opens all of them.
     final (me, other) = (c.session.kills[0].by, c.session.kills[0].to);
     c.session.kills = [
       for (var i = 0; i < 30; i++)
@@ -474,6 +481,23 @@ void main() {
     await live(t, 900);
     await t.runAsync(() async => rohan.dispose());
     await wait(t, 3000);
+  });
+
+  test('a button that is of no use now is not in the way', () {
+    const full = HudData();
+    expect(full.hides(HudItem.heal), isTrue);
+    expect(full.hides(HudItem.reload), isTrue);
+    expect(full.hides(HudItem.grenade), isFalse);
+    expect(full.hides(HudItem.stepOut), isFalse);
+    const hurt = HudData(health: 60, ammo: (23, 30), grenades: 0);
+    expect(hurt.hides(HudItem.heal), isFalse);
+    expect(hurt.hides(HudItem.reload), isFalse);
+    expect(hurt.hides(HudItem.grenade), isTrue);
+    expect(const HudData(health: 60, heals: 0).hides(HudItem.heal), isTrue);
+    expect(const HudData(healing: .5, heals: 0).hides(HudItem.heal), isFalse);
+    const out = HudData(out: true, health: 0);
+    expect(out.hides(HudItem.fire), isTrue);
+    expect(out.hides(HudItem.stepOut), isFalse);
   });
 
   testWidgets('holding fire reloads an empty magazine and goes on', (t) async {

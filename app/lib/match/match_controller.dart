@@ -216,6 +216,13 @@ class MatchController extends ChangeNotifier {
   final shots = ValueNotifier<int>(0);
   final hurts = ValueNotifier<int>(0);
   final marks = ValueNotifier<int>(0);
+
+  /// Changes when this player eliminates somebody else.
+  final knocks = ValueNotifier<int>(0);
+
+  /// Who that was. More than one if they fell almost together.
+  final List<String> knocked = [];
+  int _knockedAt = 0;
   final blasts = ValueNotifier<int>(0);
   bool lastMarkHead = false;
   HitNote? note;
@@ -873,7 +880,10 @@ class MatchController extends ChangeNotifier {
       _frontOnlyWhileOut(true);
     } else if (m['by'] == me) {
       game.sounds.play('knockout');
-      _toast('You eliminated ${session.player(m['id'] as String)?.name}');
+      if (_now - _knockedAt > 1200) knocked.clear();
+      _knockedAt = _now;
+      knocked.add(session.player(m['id'] as String)?.name ?? 'a player');
+      knocks.value++;
     }
   }
 
@@ -1096,7 +1106,7 @@ class MatchController extends ChangeNotifier {
     direction.dispose();
     locked.dispose();
     tilt.dispose();
-    for (final n in [shots, hurts, marks, blasts]) {
+    for (final n in [shots, hurts, marks, blasts, knocks]) {
       n.dispose();
     }
     super.dispose();

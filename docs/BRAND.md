@@ -39,3 +39,5 @@ Both are free under the SIL Open Font License.
 ## Drawing style
 
 Smooth shapes, soft gradients and rounded ends. Weapons should look like game items, not copies of real models. Characters must be original.
+
+**The two skulls.** A gold, angry skull over crossed guns means that you eliminated somebody. A pale skull with a crack and crossed-out eyes means that a player is out. Use each one only for its own meaning.
