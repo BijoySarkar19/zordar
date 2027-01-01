@@ -27,7 +27,7 @@ jobs:
             echo "::error::The tag is $TAG but app/pubspec.yaml says $version"
             exit 1
           fi
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
