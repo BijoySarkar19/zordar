@@ -55,7 +55,7 @@ jobs:
       # Android updates an app only if both copies have the same key. The first
       # build makes a key for test apps, and later builds use it again. It never
       # signs a release.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: /home/runner/.android/debug.keystore
           key: test-app-key-1
