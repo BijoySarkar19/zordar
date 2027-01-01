@@ -65,7 +65,7 @@ jobs:
       - name: Check the size limit
         run: python3 ../scripts/check_apk.py build/app/outputs/flutter-apk/app-release.apk
       - run: mv build/app/outputs/flutter-apk/app-release.apk ZORDAR.apk
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: ZORDAR-test-apk
           path: app/ZORDAR.apk
@@ -149,7 +149,7 @@ jobs:
       - name: Fail if the tests failed
         if: steps.first.outcome == 'failure' && steps.second.outcome != 'success'
         run: exit 1
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: emulator-pictures
